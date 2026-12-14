@@ -1,0 +1,7 @@
+﻿name,school,campuses,sessions,match_regex
+Bachelor of Management,School of Economics and Business Studies,Kigali and Gisenyi,"Day, Evening, Weekend","\b(?:bachelor|licence|degree|undergraduate)\b.{0,15}\bmanagement\b"
+Bachelor of Rural Development,School of Economics and Business Studies,Kigali and Gisenyi,"Day, Evening, Weekend",\brural\ development\b
+Bachelor of Sociology,School of Social Sciences,Kigali and Gisenyi,"Day, Evening, Weekend",\bsociology\b
+Bachelor of Population Studies,School of Social Sciences,Kigali,"Day, Evening",\bpopulation\ studies\b
+Bachelor of Administrative Sciences,School of Social Sciences,Kigali and Gisenyi,"Day, Evening, Weekend",\badministrative\ sciences\b
+Advanced Diploma (A1) in ICT,ULK Polytechnic Institute (UPI),Kigali,"Day, Evening","(?:advanced diploma|a1).{0,25}\bict\b|\bict\b.{0,25}(?:advanced diploma|a1)"

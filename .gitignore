@@ -1,0 +1,8 @@
+__pycache__/
+logs/
+backups/
+website_snapshots/
+labse_cache.pkl
+labse_*.pkl
+transformer_model/
+*.bak

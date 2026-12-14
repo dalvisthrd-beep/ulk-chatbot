@@ -1,0 +1,275 @@
+﻿# Course catalogue: modules per programme and year (source: ULK CSSE modules list, Years 1-4).
+# HOW TO ADD MORE: add rows (Excel/Notepad, save as CSV UTF-8). programme_id must match an id in kb_programmes.py (e.g. cs_se, cs_net, cs_ds, law ...). year = 1-4. semester, code, credits, hours and units (sub-modules separated by ;) are optional. No retraining needed.
+programme_id,year,semester,code,module,credits,hours,units
+cs_se,1,,,Basic English,
+cs_se,1,,,Intermediate English,
+cs_se,1,,,"Ethics, Rwandan Culture and Civic Education",
+cs_se,1,,,Introduction to ICT,
+cs_se,1,,,Calculus,
+cs_se,1,,,Linear Algebra,
+cs_se,1,,,Computer Programming in C++,
+cs_se,1,,,Data Structures and Algorithms,
+cs_se,1,,,Analog and Digital Electronics,
+cs_se,1,,,Operating Systems,
+cs_se,1,,,Computer Architecture and Hardware Maintenance,
+cs_se,1,,,Introduction to Web and Internet Programming,
+cs_se,2,,,C# (C Sharp) Programming,
+cs_se,2,,,System Administration with Linux,
+cs_se,2,,,System Analysis and Design,
+cs_se,2,,,Mobile Application Development,
+cs_se,2,,,ASP.NET,
+cs_se,2,,,Legal and Ethical Issues in Software Engineering,
+cs_se,2,,,Introduction to Java Programming,
+cs_se,2,,,Human-Computer Interaction,
+cs_se,2,,,Advanced English,
+cs_se,3,,,Software Security,
+cs_se,3,,,Software Project Management,
+cs_se,3,,,Research Methodology for Software Engineering,
+cs_se,3,,,Engineering Optimization,
+cs_se,3,,,Software Modeling and Design,
+cs_se,3,,,Management Information System (MIS),
+cs_se,3,,,Embedded Systems,
+cs_se,3,,,Introduction to Database Management,
+cs_se,3,,,Advanced Database Management,
+cs_se,4,,,Usability Engineering,
+cs_se,4,,,Advanced Web and Internet Programming,
+cs_se,4,,,E-Commerce,
+cs_se,4,,,Advanced Java Programming,
+cs_se,4,,,Industrial Attachment for Software Engineering,
+cs_se,4,,,Research Project for Software Engineering,
+cs_ds,1,1,UCM101,Basic English,10
+cs_ds,1,1,UCM102,Introduction to ICT,10
+cs_ds,1,1,CSM101,Calculus,10
+cs_ds,1,1,CSM102,Data Structures and Algorithms,10
+cs_ds,1,1,CSM103,Linear Algebra,10
+cs_ds,1,1,CSM104,Analog and Digital Electronics,10
+cs_ds,1,2,UCM104,Ikinyarwanda: Ikeshamvugo n'indangagaciro z'umuco nyarwanda,NC
+cs_ds,1,2,UCM105,"Ethics, Rwandan Culture and Civic Education",10
+cs_ds,1,2,UCM106,Intermediate English,10
+cs_ds,1,2,CSM105,Introduction to Web and Internet Programming,10
+cs_ds,1,2,CSM106,Operating Systems,10
+cs_ds,1,2,CSM107,Computer Architecture and Hardware Maintenance,10
+cs_ds,1,2,CSM108,Computer Programming in C++,10
+cs_ds,2,1,UCM201,Advanced English,10
+cs_ds,2,1,CSD201,Discrete Mathematics,10
+cs_ds,2,1,CSD202,Python Programming,15
+cs_ds,2,1,CSD203,SQL Databases,15
+cs_ds,2,1,CSD204,Econometrics for Data Scientists,10
+cs_ds,2,2,CSD205,Web Scraping and API,15
+cs_ds,2,2,CSD206,R Programming Language,15
+cs_ds,2,2,CSD207,Data Science Ethics,15
+cs_ds,2,2,CSD208,Advanced Calculus,15
+cs_ds,3,1,CSD301,Big Data Analytics,15
+cs_ds,3,1,CSD302,Data Visualization,15
+cs_ds,3,1,CSD303,Statistics and Probability,15
+cs_ds,3,1,CSD304,Machine Learning,15
+cs_ds,3,2,CSD305,NoSQL Databases,15
+cs_ds,3,2,CSD306,Data Mining and Data Warehousing,20
+cs_ds,3,2,CSD307,Research Methodology in Data Science,10
+cs_ds,3,2,CSD308,Machine Learning on Cloud Platforms,15
+cs_ds,4,1,CSD401,Computer Vision and Open CV,15
+cs_ds,4,1,CSD402,Natural Language Processing,15
+cs_ds,4,1,CSD403,Deep Learning,15
+cs_ds,4,1,CSD404,Time Series Analysis and Forecasting,15
+cs_ds,4,2,CSD405,Data Science for the Internet of Things,10
+cs_ds,4,2,CSD406,Industrial Attachment for Data Scientists,30
+cs_ds,4,2,CSD407,Data Science Research Project,20
+adv_elec,3,,,Perform Electric Traction Power Supply System Operation and Maintenance,10
+adv_elec,3,,,Design Pico-Hydro Power Plant,10
+adv_elec,3,,,Automate Electrical Power System,10
+adv_elec,3,,,Rewind Electrical Machines,15
+adv_elec,3,,,Develop Industrial Automation System,10
+adv_elec,3,,,Develop IoT Based Project,5
+adv_elec,3,,,Conduct Industrial Attachment,30
+adv_elec,3,,,"Apply Business Monitoring, Evaluation and Auditing",5
+adv_elec,3,,,Produce Final Year Project Report,30
+adv_elec,3,,,Gukoresha Ikinyarwanda cy'umutoza,5
+adv_elec,3,,,Français intermédiaire dans le métier,
+adv_elec,2,,ELTPL601,Apply Programmable Logic Controller Technology,10,60
+adv_elec,2,,CCMEE601,Apply Engineering Ethics,5,40
+adv_elec,2,,ELTDM601,Operate DC Machines and Transformers,10,60
+adv_elec,2,,ELTED601,Apply Electrical Drawing,5,40
+adv_elec,2,,ELTPH601,Apply Pneumatics and Hydraulics Technology,10,60
+adv_elec,2,,ETTMM601,Apply Microprocessor and Microcontroller,10,60
+adv_elec,2,,CCMET601,Apply English for Technology,5,40
+adv_elec,2,,ELTAM601,Operate AC Rotating Machine,10,60
+adv_elec,2,,ELTRC601,Perform Residential and Commercial Electrical Installation,10,60
+adv_elec,2,,ELTPP601,Operate Electrical Power Plant,10,60
+adv_elec,2,,CCMEB601,Entrepreneurship,5,40
+adv_elec,2,,CCMRM601,Develop a Research Proposal,5,40
+adv_elec,2,,ELTPT601,Construct and Maintain Electrical Power Transmission and Distribution Network,10,60
+adv_elec,2,,ELTPV601,Design Solar PV System,5,40
+adv_elec,2,,CCMIA601,Conduct Industrial Attachment,30,280
+adv_elec,2,,ELTPE601,Apply Power Electronics Technology,10,60
+adv_elec,1,,CCMSH601,Implement Occupational Safety and Health Measures,5,30
+adv_elec,1,,CCMEC601,Apply English and Communication Skills,5,30
+adv_elec,1,,ELTNA601,Analyze Electrical Networks,10,50
+adv_elec,1,,GENAM601,Apply Advanced Mathematics for Engineers,10,60
+adv_elec,1,,ETTDE601,Apply Digital Electronics Principles,10,60
+adv_elec,1,,ELTMI601,Perform Electrical Measurement and Instrumentation,10,60
+adv_elec,1,,CCMOL601,Apply the Occupation and Learning Process,5,30
+adv_elec,1,,CCMER601,"Apply Ethics, Rwandan Culture and Civic Education",5,30
+adv_elec,1,,CCMCB601,Apply Computer Basics,5,50
+adv_elec,1,,CCMFP601,Apply Fundamental Physics for Engineers,10,50
+adv_elec,1,,CCMFM601,Apply Fundamental Mathematics for Engineers,10,60
+adv_elec,1,,GENEE601,Apply Engineering Electromagnetics,10,50
+adv_elec,1,,ETTCP601,Apply Fundamentals of C-Programming,10,50
+adv_elec,1,,ETTAE601,Apply Analog Electronics Principles,10,60
+cs_net,1,1,UCM101,Basic English,10
+cs_net,1,1,UCM102,Introduction to ICT,10
+cs_net,1,1,CSM101,Calculus,10
+cs_net,1,1,CSM102,Data Structures and Algorithms,10
+cs_net,1,1,CSM103,Linear Algebra,10
+cs_net,1,1,CSM104,Analog and Digital Electronics,10
+cs_net,1,2,UCM104,Ikinyarwanda: Ikeshamvugo n'indangagaciro z'umuco nyarwanda,NC
+cs_net,1,2,UCM105,"Ethics, Rwandan Culture and Civic Education",10
+cs_net,1,2,UCM106,Intermediate English,10
+cs_net,1,2,CSM105,Introduction to Web and Internet Programming,10
+cs_net,1,2,CSM106,Operating Systems,10
+cs_net,1,2,CSM107,Computer Architecture and Hardware Maintenance,10
+cs_net,1,2,CSM108,Computer Programming in C++,10
+cs_net,4,,,Tracking and Cyber Crimes,15,150
+cs_net,4,,,Network Administration,15,150
+cs_net,4,,,Wireless Sensor Networks,15,150
+cs_net,4,,,Internet of Things,15,150
+cs_net,4,,,Computer Forensics,10,100
+cs_net,3,,,Wireless Communication Systems,20,200
+cs_net,3,,,Network Programming,20,200
+cs_net,3,,,Cryptography and Network Security,20,200
+cs_net,3,,,Cyber Security,15,150
+cs_net,3,,,Network Penetration and Ethical Hacking,20,200
+cs_net,3,,,Network Intrusion Detection,15,150
+cs_net,3,,,Research Methodology in Networking,10,100
+cs_net,2,,,Network and Data Communication,20,200
+cs_net,2,,,Routing and Switching,10,100
+cs_net,2,,,Mobile Communication,20,200
+cs_net,2,,,Mobile Computing,20,200
+cs_net,2,,,Cloud Computing,15,150
+cs_net,2,,,Legal and Ethical Issues in Networking,15,150
+cs_net,2,,,Advanced Routing and Switching,10,100
+cs_net,2,,,Advanced English,10,100
+adv_cons,1,,,English and Communication Skills,5,
+adv_cons,1,,,Occupation and Learning Process,5,
+adv_cons,1,,,Computer Basics,5,
+adv_cons,1,,,Ikinyarwanda cy'Umukangurambaga,5,
+adv_cons,1,,,Français Élémentaire dans le Métier,5,
+adv_cons,1,,,Fundamental Mathematics for Engineers,10,
+adv_cons,1,,,"Ethics, Rwandan Culture and Civic Education",5,
+adv_cons,1,,,Advanced Mathematics for Engineers,15,
+adv_cons,1,,,Fundamental Physics for Engineers,10,
+adv_cons,1,,,General Chemistry,5,
+adv_cons,1,,,Construction Materials and Building Services,5,
+adv_cons,1,,,Technical Drawing,10,
+adv_cons,1,,,Strength of Material,10,
+adv_cons,1,,,Occupational Safety and Health Measures Implementation,5,
+adv_cons,1,,,Carpentry Practice,10,
+adv_cons,1,,,Plumbing Practice,10,
+adv_cons,1,,,Masonry Practice,10,
+adv_cons,1,,,AutoCAD Software,10,
+adv_cons,1,,,Engineering Surveying,10,
+adv_cons,1,,,Foundation Engineering,10,
+adv_cons,2,1,,English for Technology,5,
+adv_cons,2,1,,Engineering Ethics,5,
+adv_cons,2,1,,Concrete Technology,5,
+adv_cons,2,1,,Analysis of Statically Determinate Structures,10,
+adv_cons,2,1,,Water Supply and Sanitation,10,
+adv_cons,2,1,,Analysis of Statically Indeterminate Structures,10,
+adv_cons,2,1,,Finishing Practices,10,
+adv_cons,2,2,,Soil Mechanics,10,
+adv_cons,2,2,,ArchiCAD Software,10,
+adv_cons,2,2,,Entrepreneurship,5,
+adv_cons,2,2,,Concrete Practices & Scaffolding,10,
+adv_cons,2,2,,Construction Site Management,10,
+adv_cons,2,2,,Research Methodology,5,
+adv_cons,2,2,,Industrial Attachment Program,30,
+adv_cons,3,,,Conduct Industrial Attachment,,
+adv_cons,3,,,Ikinyarwanda cy'Umutoza / Français Intermédiaire,,
+adv_cons,3,,,Implement Occupational Safety and Health Measures,,
+adv_cons,3,,,Manage Construction Projects,,
+adv_cons,3,,,Reinforced Concrete Design,,
+adv_cons,3,,,Conduct Industrial Related Final Year Project,,
+adv_cons,3,,,Estimate Quantities and Cost,,
+adv_cons,3,,,Construct Road,,
+adv_cons,3,,,Design RC Special Structures,,
+adv_cons,3,,,Perform Engineering Survey Camp,,
+adv_cons,3,,,Design Steel and Timber Structures,,
+b_ir,1,,,"Ethics, Rwandan Culture and Civic Education",,120,
+b_ir,1,,,Introduction to Sociology and Psychology,,120,Introduction to Sociology; Introduction to Psychology
+b_ir,1,,,Introduction to Law,,120,Introduction to Public Law; Introduction to Private Law
+b_ir,1,,,Introduction to Development Studies,,120,Development Principles and Concepts; Introduction to Sociology of Development
+b_ir,1,,,Communication Skills I,,60,English
+b_ir,1,,,Introduction to International Relations,,120,
+b_ir,1,,,Descriptive and Inferential Statistics,,120,Descriptive Statistics; Inferential Statistics
+b_ir,1,,,Research Skills,,120,Introduction to Scientific Research; Historical Critics
+b_ir,1,,,Principles of Economics,,120,Principles of Economics; Rwandan Economy
+b_ir,1,,,Contemporary History and Anthropology,,120,History of Africa; History of Rwanda; Social and Cultural Anthropology
+b_ir,1,,,Population and Development,,120,Population Policy and Development; Basic Demography
+b_ir,1,,,Fundamentals of Management,,120,Principles of Management; Marketing Management; Development Administration; Strategic Planning Techniques
+b_ir,1,,,Communication Skills II,,120,English Skills 2; ICT Skills 2
+b_ir,1,,,Principles of Good Governance and Organization of Local Government,,120,Principles of Good Governance; Organization of Local Governments
+b_ir,2,,,Administrative Law,,120,
+b_ir,2,,,Advanced International Relations,,120,
+b_ir,2,,,Public Administration,,120,
+b_ir,2,,,Public Finance Management,,120,Public Finance; Public Accounting
+b_ir,2,,,General Skills III,,120,Computer Skills; English Skills
+b_ir,2,,,Introduction to Political Science,,120,Political Systems; Political Sociology
+b_ir,2,,,Introduction to Conflict Management,,120,
+b_ir,2,,,International Economics,,120,
+b_ir,2,,,Leadership and International Organizations,,120,Leadership; International Organizations
+b_ir,2,,,Cooperative Management,,120,
+b_ir,2,,,Organization Theories and Decision Making,,120,Organization Theories; Decision Making
+b_ir,2,,,Theories and Doctrines of International Relations,,120,
+b_ir,2,,,Constitutional Law and Political Institutions,,120,Constitutional Law; Political Institutions
+b_ir,2,,,Human Resources Management,,120,Human Resources Management; Social Law
+b_ir,3,,,Public International Law,,120,
+b_ir,3,,,Contemporary Political Systems Analysis,,120,
+b_ir,3,,,Public and Foreign Policy,,120,Public Policy Making and Analysis; Foreign Policy
+b_ir,3,,,Diplomatic and Consular Practices,,120,
+b_ir,3,,,Key Issues in International Relations,,120,
+b_ir,3,,,Theories of International Cooperation and Techniques of Negotiation,,120,
+b_ir,3,,,Entrepreneurship and Project Management,,120,Entrepreneurship; Project Management
+b_ir,3,,,Governance and Globalization,,120,
+b_ir,3,,,Development Policies and Integration,,120,Development Policies and Strategies; Regional Integration
+b_ir,3,,,Conflict Management,,120,Advanced Conflict Management; International Conflict Management
+b_ir,3,,,General Skills IV,,120,English Skills (Practice); Computer Skills (Practice); Research Methodology
+b_ir,3,,,Good Governance Assessment Methods,,120,
+b_ir,3,,,Internship,,120,
+b_ir,3,,,Dissertation,,120,
+b_econ,1,,,Development Theories,,,
+b_econ,1,,,English Skills,,,
+b_econ,1,,,Principles of Economics,,,
+b_econ,1,,,Applied Mathematics,,,
+b_econ,1,,,Statistics,,,
+b_econ,1,,,Financial Accounting,,,
+b_econ,1,,,"Ethics, Rwandan Culture and Civic Education",,,
+b_econ,1,,,Introduction to Scientific Skills,,,
+b_econ,1,,,Principles of Management,,,
+b_econ,1,,,Financial Mathematics & Quantitative Methods,,,
+b_econ,1,,,Macro and Microeconomics,,,
+b_econ,1,,,General Skills 2,,,
+b_econ,2,,,Financial Accounting and Analysis,,,
+b_econ,2,,,Macroeconomics,,,
+b_econ,2,,,Microeconomics,,,
+b_econ,2,,,Mathematics for Economists,,,
+b_econ,2,,,Statistics for Economists,,,
+b_econ,2,,,General Skills,,,
+b_econ,2,,,National Accounting,,,
+b_econ,2,,,Banking and Financial Services,,,
+b_econ,2,,,Human Resources Economics,,,
+b_econ,2,,,Economics and Public Finance,,,
+b_econ,2,,,Project Management,,,
+b_econ,2,,,Introduction to Econometrics,,,
+b_econ,3,,,Capital Market and Financial Globalization,,,
+b_econ,3,,,Macroeconomics II,,,
+b_econ,3,,,Advanced Research Methodology,,,
+b_econ,3,,,Microeconomics II,,,
+b_econ,3,,,Operational Research,,,
+b_econ,3,,,Advanced Econometrics,,,
+b_econ,3,,,Labour Economics and Entrepreneurship,,,
+b_econ,3,,,International Economics,,,
+b_econ,3,,,Dissertation,,,
+b_econ,3,,,Development and Economic Policies,,,
+b_econ,3,,,Internship,,,
+b_econ,3,,,Monetary Policy,,,
+b_econ,3,,,Industrial and Environmental Economics,,,
+b_econ,3,,,Rural and Agricultural Economics,,,

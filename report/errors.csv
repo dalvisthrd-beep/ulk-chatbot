@@ -1,0 +1,21 @@
+﻿test set,question,expected,predicted,confidence,language
+paraphrase_test,"yo, anybody home?",greeting,school_education,0.223,rw
+paraphrase_test,much obliged,thanks,prog_fees,0.494,en
+paraphrase_test,tell me the history of the institution,about,prog_info,0.421,en
+paraphrase_test,what is your vision,mission,vision,0.792,en
+paraphrase_test,what paperwork is needed for a degree application,admission_ug,registration_documents,0.342,en
+paraphrase_test,give me an overview of the software engineering degree,prog_info,about,0.789,en
+paraphrase_test,what kind of courses does upi teach,upi_programmes,bachelor_list,0.263,en
+paraphrase_test,how do i see how often i have attended class,link_attendance,not_in_brochure,0.522,en
+paraphrase_test2,do you have a site in the north of the country,campuses,not_in_brochure,0.288,en
+paraphrase_test2,what do masters applicants have to provide,admission_masters,masters_list,0.492,en
+paraphrase_test2,what does the international relations degree involve,prog_info,school_law,0.432,en
+paraphrase_test2,what diplomas are offered at upi,upi_programmes,campus_programmes,0.278,en
+paraphrase_test2,who won the football match yesterday,out_of_scope,prog_info,1.0,en
+paraphrase_test2,i am very worried about my results,user_sad,link_schoolgear,0.362,en
+fresh_test,what is the polytechnic trying to achieve,mission,objectives,0.542,en
+fresh_test,can i do an mba at ulk,masters_list,prog_info,0.361,en
+fresh_test,what does civil engineering department include,upi_departments,prog_info,0.462,en
+fresh_multilingual,"Salut, je cherche des informations sur l'université",about,greeting,0.794,fr
+evaluate_multilingual,"Bonjour, comment allez-vous aujourd'hui ?",greeting,how_are_you,0.448,fr
+evaluate_multilingual,مرحبا، كيف حالك اليوم؟,greeting,how_are_you,0.792,ar

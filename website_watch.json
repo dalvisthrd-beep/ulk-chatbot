@@ -1,0 +1,21 @@
+{
+  "pages": [
+    {"label": "Home", "url": "https://ulk.ac.rw/", "expect": ["+250788304086", "info@ulk.ac.rw", "42,958"]},
+    {"label": "Fees structure", "url": "https://ulk.ac.rw/ulk-fees-structure/", "expect": ["2026-2027"]},
+    {"label": "Admission requirements", "url": "https://ulk.ac.rw/admission-requirements/", "expect": ["Admissions Committee", "Bachelor Honours"]},
+    {"label": "Contact us", "url": "https://ulk.ac.rw/contact-us/", "expect": ["info@ulk.ac.rw", "dakigali@ulk.ac.rw", "P.O. Box 2280"]},
+    {"label": "International students", "url": "https://ulk.ac.rw/international-students/", "expect": ["introduction week"]},
+    {"label": "Undergraduate programmes", "url": "https://ulk.ac.rw/undergraduate-programmes/"},
+    {"label": "Masters programmes", "url": "https://ulk.ac.rw/masters/"},
+    {"label": "PhD programmes", "url": "https://ulk.ac.rw/phd-programmes/", "expect": ["12,000,000", "100,000"]},
+    {"label": "Academic calendar", "url": "https://ulk.ac.rw/academic-calendar/"},
+    {"label": "Library", "url": "https://ulk.ac.rw/library/"},
+    {"label": "Graduation statistics", "url": "https://ulk.ac.rw/graduation-statistics/"},
+    {"label": "Student regulations", "url": "https://ulk.ac.rw/student-regulations/"},
+    {"label": "School of Science & Technology", "url": "https://ulk.ac.rw/school-of-science-technology/"},
+    {"label": "School of Economics and Business Studies", "url": "https://ulk.ac.rw/school-of-ebs/"},
+    {"label": "School of Law", "url": "https://ulk.ac.rw/school-of-law/"},
+    {"label": "School of Social Sciences", "url": "https://ulk.ac.rw/school-of-social-sciences/"},
+    {"label": "Announcements", "url": "https://ulk.ac.rw/vacancy-announcement/"}
+  ]
+}

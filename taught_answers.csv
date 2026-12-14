@@ -1,0 +1,3 @@
+# Answers you teach the bot. One row = one question + its answer, in the language of the question (en, fr, rw, sw, ar).
+# Takes effect immediately (no retraining). Write the same question in several languages to teach it in several languages.
+question,lang,answer
