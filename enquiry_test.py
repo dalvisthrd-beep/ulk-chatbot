@@ -33,6 +33,12 @@ CASES = [
     (["give me my document checklist", "Do you teach in English?"], "language", []),
     (["I'm interested in studying", "How much is law at Gisenyi?"], "prog_fees", ["Tuition"]),
     (["My daughter is interested in the csse programme", "What is the capital of France?"], "out_of_scope", []),
+    (["I want to apply for computer science"], "prog_apply", ["Which one", "Networking", "Software Engineering", "Data Science"]),
+    (["I want to apply for computer science", "networking"], "prog_apply", ["How to apply for Bachelor of Computer Science in Networking"]),
+    (["je veux m'inscrire en computer science", "data science"], "prog_apply", ["Data Science", "Comment postuler"]),
+    (["I want to apply for business", "accounting"], "prog_apply", ["Bachelor of Accounting"]),
+    (["I want to apply for education"], "prog_apply", ["Which one", "Biology and Chemistry", "English and French"]),
+    (["Who do I contact about Computer Science admissions?"], "contact", []),
 ]
 
 if __name__ == "__main__":

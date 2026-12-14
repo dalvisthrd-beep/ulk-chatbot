@@ -535,6 +535,10 @@ class ChatBot:
         if tag == "prog_apply":
             if not progs:
                 return Q["ask_prog"]
+            if len(ent.progs) > 1 and len({p["id"] for p in ent.progs}) > 1:      # a field name that fits several programmes: ask which one
+                s["pending"] = "prog_apply"
+                return Q["which"].format(opts="; ".join("**%s**" % p["title"] for p in ent.progs))
+            s["pending"] = None
             p = progs[0]
             lv = p["level"]
             key = "admission_masters" if lv in ("master", "mba") else "admission_ug" if lv == "bachelor" else "admission_general"
@@ -561,7 +565,7 @@ class ChatBot:
         s = session if session is not None else self.new_session()
         text = (text or "").strip()
         lang = self.identify(text, s.get("lang")) if text else (s.get("lang") or "en")
-        if (s.get("enq") or s.get("chk")) and len(text.split()) <= 3 and s.get("lang"):   # one-word answers inside the guided enquiry keep the conversation's language
+        if (s.get("enq") or s.get("chk") or s.get("pending")) and len(text.split()) <= 3 and s.get("lang"):   # one-word answers inside the guided enquiry keep the conversation's language
             lang = s["lang"]
         s["lang"] = lang
         U = UI[lang]
@@ -652,10 +656,16 @@ class ChatBot:
             ent.progs = [BY_ID[i] for i in s["mod_prog"]]
         # --- a pending "which programme?" question gets answered by a programme name
         pending = s.get("pending")
+        if (not pending and not ent.progs and kb_qa.APPLY_WORD.search(fold(text)) and tag in kb_qa.APPLY_TAGS
+                and not kb_qa.APPLY_NOT.search(fold(text))):
+            ent.progs = kb_qa.field_group(fold(text))        # "I want to apply for business": show the available programmes of that field
         if pending and ent.progs:
             tag, conf = pending, 1.0
         elif pending and conf >= 0.6 and tag not in PROG_TAGS and tag != "followup":
             s["pending"] = None
+        elif (not pending and len({p["id"] for p in ent.progs}) > 1 and kb_qa.APPLY_WORD.search(fold(text))
+              and tag in kb_qa.APPLY_TAGS and not kb_qa.APPLY_NOT.search(fold(text))):
+            tag, conf = "prog_apply", 1.0                       # "I want to apply for computer science": a field with several programmes -> ask which one
         if not ent.progs and tag not in set(kb_qa.NEW_TAGS) - {"prog_school", "prog_apply", "prog_nodata"} and tag not in SMALLTALK:
             unv = kb_qa.unverified_programme(text)                # named in the Q&A dataset but not in the brochures
             if unv:

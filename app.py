@@ -47,6 +47,7 @@ form button{background:var(--brand);color:#fff;border:0;border-radius:12px;paddi
 #mic.on{background:#dc2626;color:#fff;border-color:#dc2626;animation:pulse 1.2s infinite}
 #mic:disabled{opacity:.4;cursor:not-allowed}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}
+.adminbtn{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--muted);border-radius:8px;padding:5px 10px;white-space:nowrap}.adminbtn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tts{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
 .status{min-height:20px;padding:0 16px 6px;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
@@ -66,7 +67,7 @@ body{background:transparent}
 @media (max-width:780px){#dots{display:none}.app{background:color-mix(in srgb,var(--card) 90%,transparent)}}
 @media (prefers-reduced-motion:reduce){#bg .s{transition:none}#bg .s.on{animation:none}}
 </style></head><body><div id="bg" aria-hidden="true"></div><div id="dots" aria-hidden="true"></div><div class="app">
-<header><div class="logo">U</div><div><h1>ULK & UPI Assistant</h1><p>EN · FR · RW · SW · AR - programmes, fees, admission, contacts (2026-2027)</p></div><label class="tts" title="Read answers aloud in your language"><input type="checkbox" id="tts"> 🔊 Read answers aloud</label></header>
+<header><div class="logo">U</div><div><h1>ULK & UPI Assistant</h1></div><label class="tts" title="Read answers aloud in your language"><input type="checkbox" id="tts"> 🔊 Read answers aloud</label><a class="adminbtn" href="/admin" title="Admin login">🔐 Admin</a></header>
 <div id="log" aria-live="polite"></div>
 <div class="chips" id="chips"></div>
 <div class="status" id="status" role="status"></div>
@@ -139,7 +140,7 @@ else{rec=new SR();rec.interimResults=true;rec.continuous=false;rec.maxAlternativ
    :e.error==='language-not-supported'?'This browser cannot recognise '+NAME[vl.value]+' speech - please type, or choose another voice language.':'Voice input problem: '+e.error};
  rec.onend=()=>{listen(false);const t=heard.trim();heard='';if(t){st.textContent='';q.value='';ask(t)}};
  mic.onclick=()=>{if(on){rec.stop();return}if(synth)synth.cancel();const l=vl.value;rec.lang=BCP[l][0];try{rec.start()}catch(e){}}}
-add("👋 Muraho! Hello! Bonjour! Habari! مرحباً! I'm the **ULK & UPI chatbot**. Ask me anything about ULK - UPI: programmes, fees, admission, campuses, calendar, courses and contacts, for the 2026-2027 academic year. Write or speak to me in English, Français, Kinyarwanda, Kiswahili or العربية - I reply in your language. 🎤",'bot');
+add("👋 Muraho! Hello! Bonjour! Habari! مرحباً! I'm the **ULK & UPI chatbot**. Ask me anything about ULK - UPI. 🎤",'bot');
 </script></body></html>"""
 
 

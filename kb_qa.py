@@ -257,31 +257,31 @@ def load_topics():
 
 # ----------------------------------------------------------------------------- answer texts
 UI = {
- "en": dict(school="**{p}** is offered by the **{s}** ({inst}).", apply_head="**How to apply for {p}**", foreign="🌍 As a foreign applicant you also need the equivalence of your certificate - see the equivalence details below.",
+ "en": dict(which="Which one would you like? Available options: {opts}. Please tell me the one you want.", school="**{p}** is offered by the **{s}** ({inst}).", apply_head="**How to apply for {p}**", foreign="🌍 As a foreign applicant you also need the equivalence of your certificate - see the equivalence details below.",
             unconf="⚠️ This detail is not yet officially confirmed - please confirm with the office before relying on it.",
             handles="Handles", email="E-mail", phone="Phone", office_for="The office named for this is", no_rules="I don't have the rules for **{t}**.",
             also="For other questions use the general contacts:", general="info@ulk.ac.rw (Kigali) · info.gisenyi@ulk.ac.rw (Gisenyi)",
             no_march="📅 The 2026-2027 academic calendar does not list a **{m}** intake. Intakes listed in the calendar are shown below.", ask_prog="Which programme do you mean? 🤔 For example: *Law*, *Data Science*, *Accounting*.",
             level_u="undergraduate", level_m="Master's", level_p="PhD"),
- "fr": dict(school="**{p}** est proposé par la **{s}** ({inst}).", apply_head="**Comment postuler pour {p}**", foreign="🌍 En tant que candidat étranger, vous avez aussi besoin de l'équivalence de votre diplôme - voir les détails ci-dessous.",
+ "fr": dict(which="Lequel souhaitez-vous ? Options disponibles : {opts}. Dites-moi celui que vous voulez.", school="**{p}** est proposé par la **{s}** ({inst}).", apply_head="**Comment postuler pour {p}**", foreign="🌍 En tant que candidat étranger, vous avez aussi besoin de l'équivalence de votre diplôme - voir les détails ci-dessous.",
             unconf="⚠️ Cette information n'est pas encore officiellement confirmée - veuillez la confirmer auprès du bureau.",
             handles="Traite", email="E-mail", phone="Téléphone", office_for="Le bureau indiqué pour cela est", no_rules="Je n'ai pas les règles concernant **{t}**.",
             also="Pour d'autres questions, utilisez les contacts généraux :", general="info@ulk.ac.rw (Kigali) · info.gisenyi@ulk.ac.rw (Gisenyi)",
             no_march="📅 Le calendrier académique 2026-2027 ne mentionne pas de rentrée en **{m}**. Les rentrées listées dans le calendrier sont indiquées ci-dessous.", ask_prog="De quel programme parlez-vous ? 🤔 Par exemple : *Droit*, *Data Science*, *Comptabilité*.",
             level_u="licence", level_m="Master", level_p="doctorat"),
- "rw": dict(school="**{p}** yigishwa n'**{s}** ({inst}).", apply_head="**Uko wasaba {p}**", foreign="🌍 Nk'umunyamahanga ukenera n'ibyemezo by'uko impamyabumenyi yawe ihwanye (equivalence) - reba ibisobanuro hepfo.",
+ "rw": dict(which="Ni irihe wifuza? Amahitamo ahari: {opts}. Mbwira iryo ushaka.", school="**{p}** yigishwa n'**{s}** ({inst}).", apply_head="**Uko wasaba {p}**", foreign="🌍 Nk'umunyamahanga ukenera n'ibyemezo by'uko impamyabumenyi yawe ihwanye (equivalence) - reba ibisobanuro hepfo.",
             unconf="⚠️ Aya makuru ntaremezwa ku mugaragaro - mubaze ibiro mbere yo kuyiringira.",
             handles="Ibyo ishinzwe", email="Imeri", phone="Telefoni", office_for="Ibiro byavuzwe kuri ibi ni", no_rules="Amategeko ya **{t}** simyafite.",
             also="Ku bindi bibazo koresha aho kuvugana hasanzwe:", general="info@ulk.ac.rw (Kigali) · info.gisenyi@ulk.ac.rw (Gisenyi)",
             no_march="📅 Kalendari y'amasomo 2026-2027 ntigaragaza itangira ry'**{m}**. Ibyiciro biri muri kalendari biragaragara hepfo.", ask_prog="Murashaka kuvuga porogaramu iyihe? 🤔 Urugero: *Law*, *Data Science*, *Accounting*.",
             level_u="kaminuza", level_m="Masters", level_p="PhD"),
- "sw": dict(school="**{p}** inatolewa na **{s}** ({inst}).", apply_head="**Jinsi ya kuomba {p}**", foreign="🌍 Kama mwombaji wa kigeni unahitaji pia usawa (equivalence) wa cheti chako - tazama maelezo hapa chini.",
+ "sw": dict(which="Unataka ipi? Chaguo zilizopo: {opts}. Niambie unayotaka.", school="**{p}** inatolewa na **{s}** ({inst}).", apply_head="**Jinsi ya kuomba {p}**", foreign="🌍 Kama mwombaji wa kigeni unahitaji pia usawa (equivalence) wa cheti chako - tazama maelezo hapa chini.",
             unconf="⚠️ Taarifa hii bado haijathibitishwa rasmi - tafadhali thibitisha na ofisi.",
             handles="Inashughulikia", email="Barua pepe", phone="Simu", office_for="Ofisi iliyotajwa kwa hili ni", no_rules="Sina sheria za **{t}**.",
             also="Kwa maswali mengine tumia mawasiliano ya jumla:", general="info@ulk.ac.rw (Kigali) · info.gisenyi@ulk.ac.rw (Gisenyi)",
             no_march="📅 Kalenda ya masomo 2026-2027 haionyeshi udahili wa **{m}**. Udahili ulioorodheshwa kwenye kalenda umeonyeshwa hapa chini.", ask_prog="Unamaanisha programu gani? 🤔 Mfano: *Law*, *Data Science*, *Accounting*.",
             level_u="shahada ya kwanza", level_m="Masters", level_p="PhD"),
- "ar": dict(school="يقدّم **{p}** في **{s}** ({inst}).", apply_head="**كيفية التقديم على {p}**", foreign="🌍 بصفتك متقدماً أجنبياً تحتاج أيضاً إلى معادلة شهادتك - انظر التفاصيل أدناه.",
+ "ar": dict(which="أي واحد تريد؟ الخيارات المتاحة: {opts}. أخبرني بما تريد.", school="يقدّم **{p}** في **{s}** ({inst}).", apply_head="**كيفية التقديم على {p}**", foreign="🌍 بصفتك متقدماً أجنبياً تحتاج أيضاً إلى معادلة شهادتك - انظر التفاصيل أدناه.",
             unconf="⚠️ هذه المعلومة لم تؤكد رسمياً بعد - يرجى التأكد من المكتب.",
             handles="يتولى", email="البريد الإلكتروني", phone="الهاتف", office_for="المكتب المذكور لهذا الأمر هو", no_rules="ليست لدي قواعد **{t}**.",
             also="لأسئلة أخرى استخدم وسائل الاتصال العامة:", general="info@ulk.ac.rw (كيغالي) · info.gisenyi@ulk.ac.rw (غيسيني)",
@@ -463,6 +463,26 @@ OVERRIDABLE = {"contact", "capabilities", "creator", "out_of_scope", "hostels", 
 OFFICE_WORD = re.compile(r"office|department|service|bureau|centre|center|ibiro|ofisi|idara|مكتب|قسم|مركز|desk|directorate|directorat")
 CONTACT_WORD = re.compile(r"e-?mail|mail\b|phone|telephone|contact|number|imeri|nimero|barua|namba|simu|reach|بريد|هاتف|رقم|اتصل|تواصل|adresse")
 COUNTRY_RX = re.compile(r"burundi|ugand|ouganda|kenya|tanzani|cameroo?n|cameroun|\bchad\b|tchad|gabon|nigeria|\bfrance\b|belgi|\bcongo\b|\bdrc\b|\brdc\b|somali|ethiopi|south sudan|sudan|بوروندي|أوغندا|كينيا|تنزانيا|الكاميرون|تشاد|الغابون|نيجيريا|فرنسا|بلجيكا|الكونغو")
+APPLY_TAGS = ("admission_general", "admission_ug", "admission_masters", "prog_apply", "prog_info", "registration_fee",
+              "out_of_scope", "not_in_brochure", "contact", "followup", "enquiry")
+APPLY_NOT = re.compile(r"contact|\bwho\b|\bqui\b|international|foreign|phone|e-?mail|t[ée]l[ée]phone|numero|nomero|imeri|\bsimu|هاتف|بريد|document|fee|cost|how much|combien|frais|amafaranga|ada")
+FIELD_GROUPS = [   # broad field words that fit several programmes -> the bot lists them and asks which one (ids only from the verified programme list)
+    (re.compile(r"\bbusiness|\bgestion\b|affaires|biashara|ubucuruzi|الاعمال|الأعمال|ادارة الاعمال"), ["b_econ", "b_fin", "b_acc", "master_mba_gen"]),
+    (re.compile(r"\beducation\b|\bteach|enseign|\bpedagog|kwigisha|ualimu|elimu|التعليم|تربية|تعليم"), ["edu_bio_chem", "edu_math_phys", "edu_cs_phys", "edu_geo_hist", "edu_eng_fr", "edu_eng_kin", "edu_eng_kis"]),
+    (re.compile(r"engineer|ingeni|ubwubatsi|uhandisi|هندس"), ["adv_elec", "adv_elect", "adv_cons", "adv_survey"]),
+    (re.compile(r"\blaw\b|\bdroit\b|amategeko|sheria|القانون|قانون"), ["b_law", "master_pil", "master_iebl"]),
+]
+
+
+def field_group(text_folded):
+    """Programmes of a broad field named in the text ('business', 'education', 'engineering', 'law'), or []"""
+    from kb_programmes import BY_ID
+    for rx, ids in FIELD_GROUPS:
+        if rx.search(text_folded):
+            return [BY_ID[i] for i in ids if i in BY_ID]
+    return []
+
+
 APPLY_WORD = re.compile(r"appl|enter|get into|join|admission|admit|enrol|postul|inscri|entrer|admis|nasaba|naomba|jiunga|kujiunga|kwiyandikisha|kwiga|nshaka|أقدم|ادخل|أدخل|التسجيل|القبول|الالتحاق")
 STUDY_WORD = re.compile(r"master|msc|mba|phd|doctor|bachelor|undergrad|licence|degree|programme|program|دكتوراه|ماجستير|بكالوريوس|masters")
 
