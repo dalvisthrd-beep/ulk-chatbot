@@ -302,6 +302,14 @@ KIND = {"prog_fees": "fees", "prog_duration": "duration", "prog_campus": "campus
 
 
 # ------------------------------------------------------------------ the bot
+UPI_ADM = {
+    "fr": "UPI : frais d'inscription 45 000 Rwf ; les frais de scolarité sont les mêmes pour les étudiants nationaux et internationaux ; assurance maladie 80 000 Rwf (obligatoire pour les étudiants internationaux). Aucune liste de documents n'est publiée - veuillez contacter polytechnic.institute@ulk.ac.rw ou {phone}.",
+    "rw": "UPI: amafaranga yo kwiyandikisha 45,000 Rwf; amafaranga y'ishuri ni amwe ku banyarwanda no ku banyamahanga; ubwishingizi bw'ubuzima 80,000 Rwf (busabwa abanyamahanga). Nta rutonde rw'ibyangombwa rwatangajwe - nyamuneka vugana na polytechnic.institute@ulk.ac.rw cyangwa {phone}.",
+    "sw": "UPI: ada ya usajili 45,000 Rwf; ada ya masomo ni sawa kwa wanafunzi wa ndani na wa kimataifa; bima ya afya 80,000 Rwf (inahitajika kwa wanafunzi wa kimataifa). Orodha ya nyaraka haijatolewa - tafadhali wasiliana na polytechnic.institute@ulk.ac.rw au {phone}.",
+    "ar": "UPI: رسوم التسجيل 45,000 Rwf؛ الرسوم الدراسية نفسها للطلاب المحليين والدوليين؛ التأمين الصحي 80,000 Rwf (إلزامي للطلاب الدوليين). لا توجد قائمة وثائق منشورة - يرجى التواصل عبر polytechnic.institute@ulk.ac.rw أو {phone}.",
+}
+
+
 class ChatBot:
     def __init__(self, model_path=None, seed=None):
         path = model_path or os.path.join(HERE, "model.pkl")
@@ -491,6 +499,8 @@ class ChatBot:
         ov = overrides.get(tag, lang)                    # answers edited on the admin page win
         if ov:
             return ov
+        if tag == "admission_ug" and inst == "upi" and lang in UPI_ADM:        # UPI has no ULK-style checklist: say so in the user's language
+            return UPI_ADM[lang].format(phone=UPI_PHONE.split(" / ")[0])
         if lang != "en":
             a = PACKS[lang].ANSWERS.get(tag)
             if a is not None:

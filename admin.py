@@ -326,7 +326,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function say(el,t,ok,det){el.innerHTML='<div class="msg '+(ok?'ok':'bad')+'">'+esc(t)+(det?'<br>'+det.map(esc).join('<br>'):'')+'</div>'}
 async function start(){const s=await api('/admin/status');if(!s.authed)return loginView();$('#out').style.display='';home()}
 function loginView(){m.innerHTML='<div class="card" id="login"><h3>Admin login</h3><p class="muted">The password is in the terminal where you started app.py (or the ULK_ADMIN_PASSWORD you set).</p><input class="t" id="pw" type="password" placeholder="Password" autofocus><div class="row"><button class="btn pri" id="go">Log in</button></div><div id="lm"></div></div>';
- const go=async()=>{const r=await api('/admin/login',{password:$('#pw').value});r.ok?start():say($('#lm'),'Wrong password',false)};$('#go').onclick=go;$('#pw').onkeydown=e=>e.key==='Enter'&&go()}
+ const go=async()=>{const r=await api('/admin/login',{password:$('#pw').value});r.ok?start():say($('#lm'),'Wrong password',false)};$('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()}}
 $('#out').onclick=async()=>{await api('/admin/logout',{});location.reload()};
 const TABS=[['calendar','📅 Academic calendar'],['courses','📚 Course catalogue'],['offices','🏢 Offices (confirm contacts)'],['taught','🎓 Taught answers'],['answers','💬 Answers'],['conv','🗨 Conversations'],['logs','📈 Questions, feedback &amp; website']];
 function home(t='calendar'){m.innerHTML='<nav>'+TABS.map(x=>'<button data-t="'+x[0]+'" class="'+(x[0]===t?'on':'')+'">'+x[1]+'</button>').join('')+'</nav><div id="tab"></div>';

@@ -506,10 +506,42 @@ WHO_RX = re.compile(r"who should i|who do i|who can i|reach out to|qui contacter
 COURSE_WORD = re.compile(r"module|course|unit|subject|cours\\b|matière|somo|kozi|masomo|مواد|مقرر|مادة|المقررات")
 
 
+UPI_PROG_W = re.compile(r"program|filiere|formation|cours\b|courses|amasomo|masomo|kozi|برنامج|برامج|مواد")
+UPI_FEE_W = re.compile(r"frais|cout|tarif|\bprix|\bfees?\b|\bcost|amafaranga|ibiciro|igiciro|gharama|\bada\b|\bbei\b|رسوم|تكلف")
+UPI_ADM_W = re.compile(r"admission|inscri|postul|\bappl|admit|kwiyandikisha|kwiga|udahili|kuomba|التسجيل|القبول")
+UPI_INFO_W = re.compile(r"info|renseign|present|c est quoi|qu est|parle|\babout\b|tell me|describe|ukeneye|taarifa|معلومات|عن ")
+UPI_SKIP = ("contact", "campuses", "greeting", "thanks", "goodbye", "academic_calendar", "durations_general", "registration_documents", "bank", "visa_letter")
+UPI_OTHER_W = re.compile(r"\bmission|\bvision|history|histoire|valeurs|values|philosoph|recteur|rector|director|directeur|departement|department|duree|duration|contact|campus|calendar|calendrier")
+
+
+def upi_route(text, tag, ent, conf):
+    """UPI is also called the Polytechnic / l'Institut polytechnique: general UPI questions the net is unsure about get a UPI answer
+    (the 'upi_programmes' answer holds the programmes, durations and fees of UPI)."""
+    if ent.inst != "upi" or ent.progs or tag in UPI_SKIP:
+        return None
+    t = fold(text) + " " + text.lower()
+    if tag in ("admission_general", "admission_ug") and UPI_ADM_W.search(t):
+        return "admission_ug"                                  # UPI admission (not the ULK text), whatever the confidence
+    if conf < 0.7 and re.search(r"contact|telephone|phone|e-?mail|adresse|address|numero|nomero|imeri|\bsimu|هاتف|بريد", t):
+        return "contact"
+    if conf < 0.7 and re.search(r"duree|duration|how long|imyaka|igihe|muda|مدة", t):
+        return "upi_programmes"
+    if conf >= 0.7 or UPI_OTHER_W.search(t):
+        return None
+    if UPI_ADM_W.search(t):
+        return "admission_ug"
+    if UPI_FEE_W.search(t) or UPI_PROG_W.search(t) or UPI_INFO_W.search(t):
+        return "upi_programmes"
+    return None
+
+
 def route_override(text, tag, ent, conf=1.0):
     """Return a better intent for wording the neural net tends to confuse, or None."""
     t = fold(text) + " " + text.lower()
     nwords = len(text.split())
+    up = upi_route(text, tag, ent, conf)
+    if up:
+        return up
     if tag in ("out_of_scope", "user_fine", "user_bored", "chat_request") and GREET_START.match(text) and nwords <= 5:
         return "greeting"
     if tag in ("out_of_scope", "user_fine", "chat_request") and JOKE_RX.search(t):

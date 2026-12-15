@@ -39,6 +39,12 @@ CASES = [
     (["I want to apply for business", "accounting"], "prog_apply", ["Bachelor of Accounting"]),
     (["I want to apply for education"], "prog_apply", ["Which one", "Biology and Chemistry", "English and French"]),
     (["Who do I contact about Computer Science admissions?"], "contact", []),
+    (["programme de l'UPI"], "upi_programmes", ["Programmes de l'UPI"]),
+    (["J'ai besoin d'informations concernant l'institut polytechnique de ulk"], "upi_programmes", ["Programmes de l'UPI"]),
+    (["frais de l'institut polytechnique"], "upi_programmes", ["690 000"]),
+    (["admission à l'institut polytechnique"], "admission_ug", ["UPI"]),
+    (["contacts de l'institut polytechnique"], "contact", ["polytechnic.institute@ulk.ac.rw"]),
+    (["ibiciro bya UPI"], "upi_programmes", ["UPI"]),
 ]
 
 if __name__ == "__main__":
