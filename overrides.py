@@ -1,6 +1,7 @@
 """Answer overrides edited from the admin page: custom_answers.json  ->  {intent_tag: {language: text}}.
 Read at answer time (re-read when the file changes), so no retraining and no restart are needed."""
 import json
+import store
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,3 +35,4 @@ def save(data):
         json.dump(data, f, ensure_ascii=False, indent=2)
     os.replace(tmp, PATH)
     _c["m"] = None
+    return store.push("custom_answers.json")

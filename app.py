@@ -3,6 +3,9 @@ import glob
 import os
 import uuid
 
+import store
+store.restore()          # files and logs come back from the database (if DATABASE_URL is set) before the knowledge modules read them
+
 from flask import Flask, jsonify, request
 
 from bot import ChatBot, CONF_MIN

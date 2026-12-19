@@ -287,3 +287,14 @@ Safety checks: the rewrite is used only if every number, amount, date, e-mail, l
 - Groq's free tier has rate limits (about 30 requests/minute and 200,000 tokens/day for the gpt-oss models when this was written). When a limit is hit the verified answers are used.
 - The question and the verified answer are sent to Groq; no name, IP or account is sent.
 - Test without Groq: `python llm_test.py` (a fake local server).
+
+## Durable storage in Postgres (Neon) - admin edits and conversations survive deploys
+Render's free disk is erased at every deploy/restart. With a database the bot keeps a durable copy:
+- **Saved in the database:** calendar, course catalogue, offices, added programmes, taught answers, edited answers, the admin password changed on the page, and the conversation history, unanswered questions and feedback.
+- **How:** the files stay the live copy. Each admin save is also written to the database; conversation rows are written in the background (the chat never waits for the database); when the app starts it restores everything from the database before it loads its knowledge.
+- **Set up:** create a free project on neon.tech, copy the connection string (`postgresql://...`), add it in Render -> Environment as `DATABASE_URL`. Never put it in the code or on GitHub. Without `DATABASE_URL` (or `ULK_DB=0`) nothing changes: files only.
+- **If the database is down** or the URL is wrong the bot keeps working with its files; the admin page shows a warning when a save could not be copied to the database.
+- **A file you change in the repository** after an admin edit wins over the database copy (your newer commit is kept; the admin page notes it). Edit the same file on the admin page again to make the database follow.
+- Admin page -> **🗄 Database**: status, last restore, **Test the database**, **Save all admin files to the database now** (do this once after connecting).
+- `sqlite:///file.db` works as a local stand-in. Test: `python store_test.py`.
+- Free-tier Neon pauses when idle: the first request after a pause is slightly slower. Check Neon's current free limits when you sign up.

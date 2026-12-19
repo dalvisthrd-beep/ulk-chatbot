@@ -19,3 +19,5 @@ services:
         generateValue: true
       - key: GROQ_API_KEY
         sync: false          # optional: paste your Groq key in the Render dashboard (AI polish is ON when it is set)
+      - key: DATABASE_URL
+        sync: false          # optional: Neon connection string (postgresql://...); keeps admin edits and conversations between deploys

@@ -27,6 +27,7 @@ import kb_programmes
 from kb_programmes import BY_ID
 import i18n
 import llm
+import store
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 bp = Blueprint("admin", __name__)
@@ -190,6 +191,7 @@ def change_password():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump({"salt": salt.hex(), "hash": _hash(new, salt).hex()}, f)
     os.replace(tmp, PW_FILE)
+    store.push("admin_password.json")
     session["pv"] = pw_version()                        # this browser stays logged in; every other session is logged out
     return jsonify(ok=True)
 
@@ -198,6 +200,26 @@ def change_password():
 def logout():
     session.clear()
     return jsonify(ok=True)
+
+
+@bp.get("/admin/db")
+@need_auth
+def db_status():
+    return jsonify(store.status())
+
+
+@bp.post("/admin/db/test")
+@need_auth
+def db_test():
+    ok, msg = store.test()
+    return jsonify(works=ok, message=msg, stats=store.status())
+
+
+@bp.post("/admin/db/backup")
+@need_auth
+def db_backup():
+    bad = store.push_all()
+    return jsonify(works=not bad, message="All admin files saved to the database." if not bad else "Not saved: " + ", ".join(bad) + " (" + store.STATUS["last_error"] + ")")
 
 
 @bp.get("/admin/llm")
@@ -251,7 +273,7 @@ def save_csv(name):
     w.writerows(rows)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         f.write(buf.getvalue())
-    return jsonify(ok=True, rows=len(rows))
+    return jsonify(ok=True, rows=len(rows), warn=store.push(CSVS[name]))
 
 
 def editable_tags():
@@ -304,8 +326,8 @@ def answer_save():
         data.get(tag, {}).pop(lang, None)
         if tag in data and not data[tag]:
             del data[tag]
-    overrides.save(data)
-    return jsonify(ok=True)
+    warn = overrides.save(data)
+    return jsonify(ok=True, warn=warn)
 
 
 @bp.get("/admin/logs")
@@ -363,7 +385,7 @@ def teach():
     backup(path)
     with open(path, "a", encoding="utf-8", newline="") as f:
         csv.writer(f).writerow([q, lang, ans])
-    return jsonify(ok=True)
+    return jsonify(ok=True, warn=store.push(CSVS["taught"]))
 
 
 @bp.post("/admin/logs/clear/<name>")
@@ -415,9 +437,9 @@ function loginView(){m.innerHTML='<div class="card" id="login"><h3>Admin login</
 $('#out').onclick=async()=>{await api('/admin/logout',{});location.reload()};
 $('#pwb').onclick=()=>{m.innerHTML='<nav><button id="bk">← Back</button></nav><div class="card" id="pwc"><h3>Change the admin password</h3><p class="muted">At least 8 characters. Other browsers that are logged in will be logged out. It is stored as a salted hash in admin_password.json (on Render\'s free plan that file is erased at each deploy and the password returns to ULK_ADMIN_PASSWORD).</p><input class="t" id="p0" type="password" placeholder="Current password" autocomplete="current-password"><br><br><input class="t" id="p1" type="password" placeholder="New password" autocomplete="new-password"><br><br><input class="t" id="p2" type="password" placeholder="New password again" autocomplete="new-password"><div class="row"><button class="btn pri" id="ps">Change password</button></div><div id="pr"></div></div>';
  $('#bk').onclick=()=>home();$('#ps').onclick=async()=>{const r=await api('/admin/password',{current:$('#p0').value,new:$('#p1').value,confirm:$('#p2').value});if(r.ok){say($('#pr'),'Password changed ✔ Use the new one next time you log in.',true);$('#p0').value=$('#p1').value=$('#p2').value=''}else say($('#pr'),r.error||'Error',false)}};
-const TABS=[['calendar','📅 Academic calendar'],['courses','📚 Course catalogue'],['offices','🏢 Offices (confirm contacts)'],['programmes','➕ Programmes'],['taught','🎓 Taught answers'],['answers','💬 Answers'],['conv','🗨 Conversations'],['llm','🤖 AI polish'],['logs','📈 Questions, feedback &amp; website']];
+const TABS=[['calendar','📅 Academic calendar'],['courses','📚 Course catalogue'],['offices','🏢 Offices (confirm contacts)'],['programmes','➕ Programmes'],['taught','🎓 Taught answers'],['answers','💬 Answers'],['conv','🗨 Conversations'],['db','🗄 Database'],['llm','🤖 AI polish'],['logs','📈 Questions, feedback &amp; website']];
 function home(t='calendar'){m.innerHTML='<nav>'+TABS.map(x=>'<button data-t="'+x[0]+'" class="'+(x[0]===t?'on':'')+'">'+x[1]+'</button>').join('')+'</nav><div id="tab"></div>';
- m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>home(b.dataset.t));({calendar:()=>csvView('calendar'),courses:()=>csvView('courses'),offices:()=>csvView('offices'),taught:()=>csvView('taught'),programmes:()=>csvView('programmes'),answers:answersView,conv:convView,llm:llmView,logs:logsView})[t]()}
+ m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>home(b.dataset.t));({calendar:()=>csvView('calendar'),courses:()=>csvView('courses'),offices:()=>csvView('offices'),taught:()=>csvView('taught'),programmes:()=>csvView('programmes'),answers:answersView,conv:convView,llm:llmView,db:dbView,logs:logsView})[t]()}
 const W=h=>['module','units','en','fr','rw','sw','ar','title','aliases','school','note'].includes(h)?'min-width:280px':(['year','credits','hours','semester','code','start','end'].includes(h)?'min-width:80px':'');
 async function csvView(name){const d=await api('/admin/csv/'+name),T=$('#tab');let H=d.header,R=d.rows;
  T.innerHTML='<div class="card"><p class="muted">'+d.comments.map(esc).join('<br>')+'</p><div class="row"><input class="t" id="flt" placeholder="Filter rows (type any text)..." style="max-width:320px"><button class="btn" id="add">+ Add row</button><button class="btn pri" id="save">💾 Save</button><span class="muted" id="cnt"></span></div><div id="res"></div><div class="wrap"><table id="tb"></table></div><p class="muted">Changes are live as soon as you save (no retraining). A backup of the old file is kept in the backups folder.</p></div>';
@@ -425,11 +447,15 @@ async function csvView(name){const d=await api('/admin/csv/'+name),T=$('#tab');l
   $('#cnt').textContent=R.length+' rows';$('#tb').querySelectorAll('input').forEach(x=>x.oninput=()=>{R[+x.dataset.i][+x.dataset.j]=x.value});
   $('#tb').querySelectorAll('button.del').forEach(b=>b.onclick=()=>{if(confirm('Delete this row?')){R.splice(+b.dataset.i,1);draw()}})};
  $('#flt').oninput=draw;$('#add').onclick=()=>{const last=R[R.length-1]||[];R.push(H.map((h,j)=>name==='courses'&&j<2?last[j]||'':''));$('#flt').value='';draw();$('.wrap').scrollTop=1e9};
- $('#save').onclick=async()=>{const r=await api('/admin/csv/'+name,{rows:R});r.ok?say($('#res'),'Saved ✔ ('+r.rows+' rows). The bot uses it now.'+(name==='programmes'?' Ask the bot about the new programme to check it.':''),true):say($('#res'),r.error||'Error',false,r.details)};draw()}
+ $('#save').onclick=async()=>{const r=await api('/admin/csv/'+name,{rows:R});r.ok?say($('#res'),'Saved ✔ ('+r.rows+' rows). The bot uses it now.'+(name==='programmes'?' Ask the bot about the new programme to check it.':'')+(r.warn?' ⚠ '+r.warn:''),!r.warn):say($('#res'),r.error||'Error',false,r.details)};draw()}
 async function answersView(){const d=await api('/admin/answers'),T=$('#tab');
  T.innerHTML='<div class="card"><p class="muted">Change the text of a fixed answer (greeting, hostels, library, PhD, ...). Handler answers built from tables (fees, contacts, calendar, modules) are edited in the other tabs. Saving an empty text removes your change and restores the original. Live immediately.</p><div class="row"><select id="tg" style="max-width:300px">'+d.tags.map(t=>'<option value="'+t.tag+'">'+t.tag+(d.overridden[t.tag]?' ✎':'')+'</option>').join('')+'</select><select id="lg" style="max-width:120px">'+d.langs.map(l=>'<option>'+l+'</option>').join('')+'</select></div><p class="muted">Original text:</p><pre id="def"></pre><p class="muted">Your version (leave empty to use the original):</p><textarea id="txt"></textarea><div class="row"><button class="btn pri" id="sv">💾 Save answer</button></div><div id="res"></div></div>';
  const load=async()=>{const r=await api('/admin/answer?tag='+$('#tg').value+'&lang='+$('#lg').value);$('#def').textContent=r.default||'(no text in this language - English is used)';$('#txt').value=r.override||''};
  $('#tg').onchange=$('#lg').onchange=load;$('#sv').onclick=async()=>{const r=await api('/admin/answer',{tag:$('#tg').value,lang:$('#lg').value,text:$('#txt').value});r.ok?say($('#res'),'Saved ✔',true):say($('#res'),r.error,false)};load()}
+async function dbView(){const T=$('#tab'),d=await api('/admin/db');
+ T.innerHTML='<div class="card"><h3>🗄 Database (Postgres / Neon)</h3><p class="muted">Admin edits (calendar, courses, offices, programmes, taught answers, edited answers, password) and the conversation history are also kept in the database, so they survive Render deploys and restarts. At start-up the bot restores them from the database.</p><p><b>Status:</b> '+(d.enabled?'<span style="color:#15803d">ON</span> ('+esc(d.driver)+')':'<span style="color:#b91c1c">OFF</span>'+(d.has_url?'':' &middot; set DATABASE_URL in Render'))+(d.restored_at?' &middot; last restore '+esc(d.restored_at)+': '+d.restored_files+' files, '+d.restored_turns+' conversation turns, '+d.restored_logs+' log rows':'')+'</p><p>Saved this run: <b>'+d.pushed+'</b> file saves &middot; <b>'+d.queued_ok+'</b> log rows &middot; failed log rows: <b>'+d.queued_failed+'</b></p>'+(d.last_error?'<p class="muted">Last error: '+esc(d.last_error)+'</p>':'')+(d.notes&&d.notes.length?'<p class="muted">'+d.notes.map(esc).join('<br>')+'</p>':'')+'<div class="row"><button class="btn pri" id="dt">Test the database</button> <button class="btn" id="db">Save all admin files to the database now</button></div><div id="dr"></div></div>';
+ $('#dt').onclick=async()=>{say($('#dr'),'Connecting...',true);const r=await api('/admin/db/test',{});say($('#dr'),r.message||('Error '+r._s),!!r.works)};
+ $('#db').onclick=async()=>{say($('#dr'),'Saving...',true);const r=await api('/admin/db/backup',{});say($('#dr'),r.message||('Error '+r._s),!!r.works)}}
 async function llmView(){const T=$('#tab'),d=await api('/admin/llm');
  T.innerHTML='<div class="card"><h3>🤖 AI polish (Groq)</h3><p class="muted">The bot finds the verified answer first; Groq only rewrites it so it sounds natural and answers the question asked. Any number, contact, link or programme name that is not in the verified answer makes the bot send the verified answer unchanged.</p><p><b>Status:</b> '+(d.enabled?'<span style="color:#15803d">ON</span>':'<span style="color:#b91c1c">OFF</span>')+' &middot; key '+(d.has_key?'set':'<b>missing</b> (set GROQ_API_KEY in Render)')+' &middot; model <code>'+esc(d.model||'')+'</code> &middot; languages '+esc((d.langs||[]).join(', '))+(d.paused?' &middot; paused '+d.paused+' s':'')+'</p><p>Rewritten: <b>'+d.ok+'</b> &middot; sent unchanged after a failed check: <b>'+d.rejected+'</b> &middot; Groq errors: <b>'+d.errors+'</b></p>'+(d.last_error?'<p class="muted">Last error: '+esc(d.last_error)+'</p>':'')+(d.last_reject?'<p class="muted">Last rejected rewrite: '+esc(d.last_reject)+'</p>':'')+'<div class="row"><button class="btn pri" id="lt">Test the connection</button></div><div id="lr"></div></div>';
  $('#lt').onclick=async()=>{$('#lt').disabled=true;say($('#lr'),'Calling Groq...',true);const r=await api('/admin/llm/test',{});$('#lt').disabled=false;say($('#lr'),r.works?'Works ✔ Sample reply: '+r.message:(r.message||'Error '+r._s),!!r.works)}}

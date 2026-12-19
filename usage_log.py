@@ -3,6 +3,7 @@ Stored in logs/ next to the code. No IP address, name or account is stored - onl
 Delete the logs/ folder at any time; review it on the admin page."""
 import csv
 import hashlib
+import store
 import json
 import os
 import threading
@@ -25,6 +26,7 @@ def _write(name, row):
             if new:
                 w.writerow(FILES[name])
             w.writerow(row)
+    store.add_log(name, row)                                   # durable copy (Postgres), written in the background
 
 
 def clip(s, n=300):
@@ -52,6 +54,7 @@ def clear(name):
     path = os.path.join(DIR, name + ".csv")
     if os.path.exists(path):
         os.replace(path, path + "." + time.strftime("%Y%m%d-%H%M%S") + ".bak")
+    store.clear_log(name)
 
 
 KINDS = [("not understood", "Gibberish / not understood (bot asked to rephrase)"),
@@ -106,6 +109,7 @@ def log_turn(session_id, question, reply, meta):
     os.makedirs(DIR, exist_ok=True)
     with _lock, open(TURNS, "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    store.add_turn(json.dumps(row, ensure_ascii=False))
 
 
 def read_turns(limit=None):
@@ -179,3 +183,4 @@ def conversation(cid):
 def clear_turns():
     if os.path.exists(TURNS):
         os.replace(TURNS, TURNS + "." + time.strftime("%Y%m%d-%H%M%S") + ".bak")
+    store.clear_turns()
