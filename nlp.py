@@ -59,11 +59,16 @@ def norm_tokens(text):
     return tokenize(text)
 
 
+# Ordinary words that look like a programme word but must never be "corrected" into one (match != math).
+NO_SNAP = set("match matches matched matching march marks marked mark watch watched winner winners player players league score scores goals goal "
+              "ticket tickets movie movies music songs price prices bitcoin crypto stock stocks weather".split())
+
+
 def correct(tokens):
     """Repair typos by snapping unknown words (>=5 letters) to the closest brochure word."""
     out = []
     for t in tokens:
-        if len(t) >= 5 and t not in VOCAB_SET and t.isascii():
+        if len(t) >= 5 and t not in VOCAB_SET and t not in NO_SNAP and t.isascii():
             m = difflib.get_close_matches(t, VOCAB, n=1, cutoff=0.86)
             if m and m[0][0] == t[0]:
                 t = m[0]

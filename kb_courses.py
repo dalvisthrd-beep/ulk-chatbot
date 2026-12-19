@@ -51,8 +51,22 @@ def year_of(text):
     return None
 
 
+def resolve_pid(x):
+    """Accept a programme id, or the programme's title / short name (e.g. "Medicine"), so admins need not know the id."""
+    x = (x or "").strip()
+    if x in BY_ID:
+        return x
+    k = fold(x).lower().strip()
+    if not k:
+        return x
+    for p in BY_ID.values():
+        if k in (fold(p["title"]).lower().strip(), fold(p.get("short", "")).lower().strip()):
+            return p["id"]
+    return x
+
+
 def _load():
-    m = os.path.getmtime(PATH)
+    m = (os.path.getmtime(PATH), len(BY_ID))
     if _cache["mtime"] == m:
         return _cache["rows"]
     with open(PATH, encoding="utf-8-sig", newline="") as f:
@@ -60,7 +74,7 @@ def _load():
     rows = []
     for r in csv.DictReader(lines):
         try:
-            rows.append(dict(pid=r["programme_id"].strip(), year=int(r["year"]), sem=(r.get("semester") or "").strip(),
+            rows.append(dict(pid=resolve_pid(r["programme_id"]), year=int(r["year"]), sem=(r.get("semester") or "").strip(),
                              code=(r.get("code") or "").strip(), module=r["module"].strip(), credits=(r.get("credits") or "").strip(), hours=(r.get("hours") or "").strip(), units=[u.strip() for u in (r.get("units") or "").split(";") if u.strip()]))
         except (ValueError, KeyError, AttributeError):
             continue

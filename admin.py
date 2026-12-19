@@ -23,6 +23,7 @@ from flask import Blueprint, jsonify, request, session
 import overrides
 import usage_log
 from kb_intents import INTENTS
+import kb_courses
 import kb_programmes
 from kb_programmes import BY_ID
 import i18n
@@ -114,8 +115,8 @@ def validate(name, header, rows):
     for n, r in enumerate(rows, 1):
         g = lambda c: r[idx[c]].strip() if c in idx else ""
         if name == "courses":
-            if g("programme_id") not in BY_ID:
-                errs.append(f"row {n}: unknown programme_id '{g('programme_id')}' (see kb_programmes.py ids)")
+            if kb_courses.resolve_pid(g("programme_id")) not in BY_ID:
+                errs.append(f"row {n}: unknown programme '{g('programme_id')}' - write its id or its exact title/short name as in the Programmes list")
             if not g("year").isdigit() or not 1 <= int(g("year")) <= 6:
                 errs.append(f"row {n}: year must be a number 1-6")
             if not g("module"):

@@ -535,6 +535,12 @@ def upi_route(text, tag, ent, conf):
     return None
 
 
+GREET_EXTRA = re.compile(r"^\W*(yo|hiya|howdy|sup|anybody|anyone|is anyone|is anybody|are you there)\b", re.I)
+PHONE_RX = re.compile(r"phone (lines?|numbers?)|telephone|call (the|your) (university|school|office)|numero de (telephone|tel)|numeros? de telephone", re.I)
+MASTERS_APPL_RX = re.compile(r"(master'?s?|postgrad\w*|mba)\W+(applicants?|candidates?|students?)\b.*\b(provide|submit|bring|need|require\w*|documents?)|\b(provide|submit|bring)\b.*\b(master'?s?|mba)\b.*\b(applic\w+|admission)", re.I)
+PURPOSE_RX = re.compile(r"\b(your|the university'?s?|ulk'?s?|the polytechnic'?s?|upi'?s?) (main )?(purpose|aim|goal|objectives?)\b|trying to achieve|what (is|are) (ulk|the university|the polytechnic|upi) (for|about)\b", re.I)
+
+
 def route_override(text, tag, ent, conf=1.0):
     """Return a better intent for wording the neural net tends to confuse, or None."""
     t = fold(text) + " " + text.lower()
@@ -544,6 +550,14 @@ def route_override(text, tag, ent, conf=1.0):
         return up
     if tag in ("out_of_scope", "user_fine", "user_bored", "chat_request") and GREET_START.match(text) and nwords <= 5:
         return "greeting"
+    if conf < 0.7 and tag in ("out_of_scope", "not_in_brochure", "user_fine", "chat_request") and GREET_EXTRA.match(text) and nwords <= 5:
+        return "greeting"
+    if conf < 0.7 and tag in ("out_of_scope", "not_in_brochure", "bank", "office_info", "prog_info") and PHONE_RX.search(t) and not ent.progs:
+        return "contact"
+    if conf < 0.7 and tag in ("masters_list", "registration_documents", "admission_ug", "admission_general", "out_of_scope") and MASTERS_APPL_RX.search(text) and not ent.progs:
+        return "admission_masters"
+    if conf < 0.7 and tag in ("life_meaning", "out_of_scope", "not_in_brochure", "about", "vision") and PURPOSE_RX.search(t) and not ent.progs:
+        return "mission"
     if tag in ("out_of_scope", "user_fine", "chat_request") and JOKE_RX.search(t):
         return "joke"
     if conf < 0.7 and BANK_RX.search(t) and tag != "contact":
