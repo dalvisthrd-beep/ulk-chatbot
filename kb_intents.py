@@ -522,10 +522,7 @@ I("upi_programmes", [
     "what is b-tech", "bachelor of technology programmes", "what is a0 and a1", "difference between advanced diploma and b-tech",
     "what levels does upi offer", "upi levels", "do you offer diplomas", "technical programmes available", "what is btech",
     "list upi courses", "how long is the advanced diploma", "how long is b tech", "what is the a1 level", "what is the a0 level"],
-  "**UPI programmes (Civil Engineering & Electrical and Electronics Engineering departments):**\n"
-  "• **Advanced Diploma (A1)** - 3 years: Electrical Technology; Electronics & Telecommunication Technology; Construction Technology; Land Survey Engineering. "
-  "690,000 Rwf/year (day) or 750,000 Rwf/year (evening).\n• **Bachelor of Technology / B-Tech (A0)** - 1 year, same four options, 1,200,000 Rwf.\n"
-  "Supervision (project), degree & gown fees: 250,000 Rwf (Advanced Diploma) / 360,000 Rwf (B-Tech).")
+  '**UPI programmes (ULK Polytechnic Institute):**\n• *Civil Engineering:* Construction Technology; Land Survey Engineering\n• *Electrical & Electronics Engineering:* Electrical Technology; Electronics & Telecommunication Technology\n• *Levels:* **Advanced Diploma (A1)** - 3 years; **Bachelor of Technology / B-Tech (A0)** - 1 year. Each field is offered at both levels.\n• *Fees:* Advanced Diploma 690,000 Rwf/year (day) or 750,000 Rwf/year (evening); B-Tech 1,200,000 Rwf. Supervision (project), degree & gown: 250,000 Rwf (Advanced Diploma) / 360,000 Rwf (B-Tech).\nAlso available: ULK Bachelor\'s (ask "list bachelors") and Master\'s/MBA (ask "list masters").')
 I("upi_short_course", [
     "do you have short courses", "training of linesman", "linesman course", "short course at upi", "what is the linesman training",
     "lineman training", "do you offer short training", "electrician training", "power line training", "short courses available",

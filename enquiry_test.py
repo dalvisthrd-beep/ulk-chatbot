@@ -45,6 +45,17 @@ CASES = [
     (["admission à l'institut polytechnique"], "admission_ug", ["UPI"]),
     (["contacts de l'institut polytechnique"], "contact", ["polytechnic.institute@ulk.ac.rw"]),
     (["ibiciro bya UPI"], "upi_programmes", ["UPI"]),
+    (["la filière génie civil est disponible ?"], "upi_departments", ["Oui", "Technologie de la construction"]),
+    (["do you have civil engineering"], "upi_departments", ["Yes", "Construction Technology", "Land Survey"]),
+    (["génie électrique disponible ?"], "upi_departments", ["Oui", "Technologie électrique"]),
+    (["génie civil frais"], "prog_fees", ["Frais"]),
+    (["j'ai un baccalauréat en économie, dans quel département puis-je aller ?"], "advice", ["Bachelor of Economics", "Bachelor of Finance", "Bachelor of Accounting", "Master"]),
+    (["I have a bac in finance, what can I study?"], "advice", ["Bachelor of Finance", "Bachelor of Accounting", "Bachelor of Economics"]),
+    (["I love computers, what should I study?"], "advice", ["Software Engineering", "Networking", "Data Science"]),
+    (["j'ai une licence en droit, que puis-je faire ensuite ?"], "advice", ["Public International Law", "Bachelor of Law"]),
+    (["nize ndangije muri physics, nakwiga iki?"], "advice", ["Mathematics and Physics"]),
+    (["tell me about the bachelor of finance"], "prog_info", ["Related options", "Bachelor of Economics"]),
+    (["fees of finance"], "prog_fees", ["Tuition"]),
 ]
 
 if __name__ == "__main__":

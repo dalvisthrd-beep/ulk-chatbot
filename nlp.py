@@ -33,6 +33,26 @@ for _ids, _als in i18n.EXTRA_ALIASES:                      # programme names in 
 VOCAB = sorted({t for _, al in ALIAS_LIST for t in al} | set(CAMPUS_WORDS) | set(MODE_WORDS) |
                {"masters", "diploma", "bachelor", "undergraduate", "postgraduate", "linesman", "technology"})
 VOCAB_SET = set(VOCAB)
+_ALIAS_BASE = list(ALIAS_LIST)
+_VOCAB_BASE = set(VOCAB)
+
+
+def _rebuild_custom():
+    """Programmes added on the admin page: tokenise their names, add them to the name index and the spelling vocabulary (in place)."""
+    extra = []
+    for p in PROGRAMMES:
+        if p.get("custom"):
+            p["aliases"] = [t for t in (tuple(tokenize(a)) for a in p["alias_raw"]) if t]
+            extra += [(p, t) for t in p["aliases"]]
+    ALIAS_LIST[:] = _ALIAS_BASE + extra
+    VOCAB[:] = sorted(_VOCAB_BASE | {t for _, al in extra for t in al})
+    VOCAB_SET.clear()
+    VOCAB_SET.update(VOCAB)
+
+
+import kb_programmes as _kbp
+_kbp.ON_CHANGE.append(_rebuild_custom)
+_rebuild_custom()
 
 
 def norm_tokens(text):

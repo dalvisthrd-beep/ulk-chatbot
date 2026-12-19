@@ -22,6 +22,9 @@ import overrides
 import unknown_help
 from i18n import UI, PACKS, detect, fold
 from kb_intents import INTENTS, ULK_PHONE_K, ULK_PHONE_G, UPI_PHONE
+import kb_advice
+import llm
+import kb_programmes
 from kb_programmes import PROGRAMMES, BY_ID, REG_FEE, MEDICAL, RENEWAL, MASTER_MODULE
 from nlp import extract, CAMPUS_WORDS as CAMPUS_WORDS_ALL, MODE_WORDS as MODE_WORDS_ALL
 from kb_calendar import calendar_answer
@@ -302,6 +305,8 @@ KIND = {"prog_fees": "fees", "prog_duration": "duration", "prog_campus": "campus
 
 
 # ------------------------------------------------------------------ the bot
+ALSO = {"en": "Also offered:", "fr": "Aussi proposé :", "rw": "Hari kandi:", "sw": "Pia zinatolewa:", "ar": "متاح أيضاً:"}
+
 UPI_ADM = {
     "fr": "UPI : frais d'inscription 45 000 Rwf ; les frais de scolarité sont les mêmes pour les étudiants nationaux et internationaux ; assurance maladie 80 000 Rwf (obligatoire pour les étudiants internationaux). Aucune liste de documents n'est publiée - veuillez contacter polytechnic.institute@ulk.ac.rw ou {phone}.",
     "rw": "UPI: amafaranga yo kwiyandikisha 45,000 Rwf; amafaranga y'ishuri ni amwe ku banyarwanda no ku banyamahanga; ubwishingizi bw'ubuzima 80,000 Rwf (busabwa abanyamahanga). Nta rutonde rw'ibyangombwa rwatangajwe - nyamuneka vugana na polytechnic.institute@ulk.ac.rw cyangwa {phone}.",
@@ -571,7 +576,42 @@ class ChatBot:
         return None
 
     def respond(self, text, session=None, hint=None):
-        """Return (reply_text, meta). `session` keeps context across turns."""
+        """Return (reply_text, meta). `session` keeps context across turns. Programmes added on the admin page are picked up here."""
+        if kb_programmes.refresh() or not hasattr(self, "_cp_synced"):
+            self._cp_synced = True
+            self._known = getattr(self, "_known", None) or set()
+            if self._known:
+                self._known |= {t for p in PROGRAMMES for al in p["aliases"] for t in al}
+                self._known_list = sorted(self._known)
+        reply, meta = self._respond(text, session, hint)
+        reply = self._with_custom(reply, meta)
+        if isinstance(reply, str) and str(meta.get("intent")) == "prog_info" and session and len(session.get("prog") or []) == 1:
+            rel = kb_advice.related_line(session["prog"][0], meta.get("lang", "en"))      # a plain programme answer also names the nearby programmes
+            if rel:
+                reply += "\n\n" + rel
+        reply = llm.polish(text, reply, meta)                   # optional: Groq rephrases the verified answer (falls back to it on any doubt)
+        return reply, meta
+
+    def _with_custom(self, reply, meta):
+        """Lists of programmes (ULK bachelors, masters, UPI) also name the programmes the admin added."""
+        tag = str(meta.get("intent", "")).split(":")[-1]
+        if not isinstance(reply, str) or not any(p.get("custom") for p in PROGRAMMES):
+            return reply
+        if tag in ("bachelor_list", "schools") or tag.startswith("school_"):
+            sel = lambda p: p["inst"] == "ulk" and p["level"] == "bachelor"
+        elif tag == "masters_list":
+            sel = lambda p: p["inst"] == "ulk" and p["level"] in ("master", "mba", "phd")
+        elif tag == "upi_programmes":
+            sel = lambda p: p["inst"] == "upi"
+        else:
+            return reply
+        names = [p["title"] for p in PROGRAMMES if p.get("custom") and sel(p)]
+        if not names:
+            return reply
+        lang = meta.get("lang", "en")
+        return reply + "\n\n➕ " + ALSO.get(lang, ALSO["en"]) + " " + "; ".join(names)
+
+    def _respond(self, text, session=None, hint=None):
         s = session if session is not None else self.new_session()
         text = (text or "").strip()
         lang = self.identify(text, s.get("lang")) if text else (s.get("lang") or "en")
@@ -624,6 +664,11 @@ class ChatBot:
             meta["intent"] = enq[1]
             return enq[0], meta
 
+        adv = kb_advice.advice(text, lang)                         # "I have a bac in economics, which department?" -> closest programme + related ones
+        if adv:
+            meta["intent"] = "advice"
+            return adv, meta
+
         # greetings in Kinyarwanda / French have their own legacy tags
         if tag in ("greeting_kin", "greeting_fr", "kin_how_are_you") and lang == "en":
             return self.intents[tag]["answer"], meta
@@ -673,6 +718,9 @@ class ChatBot:
             tag, conf = pending, 1.0
         elif pending and conf >= 0.6 and tag not in PROG_TAGS and tag != "followup":
             s["pending"] = None
+        elif (not pending and len(ent.progs) == 1 and tag == "admission_general" and kb_qa.APPLY_WORD.search(fold(text))
+              and not kb_qa.APPLY_NOT.search(fold(text))):
+            tag, conf = "prog_apply", 1.0                       # "I want to apply for nursing": one programme named -> how to apply for that programme
         elif (not pending and len({p["id"] for p in ent.progs}) > 1 and kb_qa.APPLY_WORD.search(fold(text))
               and tag in kb_qa.APPLY_TAGS and not kb_qa.APPLY_NOT.search(fold(text))):
             tag, conf = "prog_apply", 1.0                       # "I want to apply for computer science": a field with several programmes -> ask which one
@@ -745,6 +793,11 @@ class ChatBot:
         s["last"] = tag
         if tag == "academic_calendar":
             s["cal_q"] = text
+
+        da = kb_qa.dept_answer(text, lang, self._static("upi_departments", lang, "upi"))
+        if da:                                                   # "is civil engineering available?" -> yes + the programmes of that department
+            meta["intent"] = "upi_departments"
+            return da, meta
 
         # --- follow-ups such as "and in Gisenyi?" reuse the previous programme question
         short_fu = len(text.split()) <= 4 and (ent.campus or ent.mode) and tag in SHORT_FU_TAGS

@@ -6,3 +6,6 @@ labse_cache.pkl
 labse_*.pkl
 transformer_model/
 *.bak
+
+admin_password.json
+admin_password.json.tmp

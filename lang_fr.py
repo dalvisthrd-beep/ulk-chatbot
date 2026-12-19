@@ -294,3 +294,6 @@ for _t,_v in {'bank': ['où régler les frais de scolarité', 'comment payer mes
     PATTERNS[_t] = list(PATTERNS.get(_t, [])) + _v
 
 PATTERNS['followup'] = list(PATTERNS.get('followup', [])) + ["et la durée", "et la durée ?", "et combien de temps", "et la durée du programme", "et les frais", "et pour le soir", "et à gisenyi"]
+
+# UPI programmes laid out like the ULK list: fields (departments) first, then levels and fees
+ANSWERS["upi_programmes"] = "**Programmes de l'UPI (ULK Polytechnic Institute) :**\n• *Génie civil :* Technologie de la construction ; Génie topographique (Land Survey Engineering)\n• *Génie électrique & électronique :* Technologie électrique ; Électronique & télécommunications\n• *Niveaux :* **Advanced Diploma (A1)** - 3 ans ; **Bachelor of Technology / B-Tech (A0)** - 1 an. Chaque filière existe aux deux niveaux.\n• *Frais :* Advanced Diploma 690 000 Rwf/an (jour) ou 750 000 Rwf/an (soir) ; B-Tech 1 200 000 Rwf. Encadrement (projet), diplôme & toge : 250 000 Rwf (Advanced Diploma) / 360 000 Rwf (B-Tech).\nAussi : Bachelors de l'ULK (« liste des bachelors ») et Masters/MBA (« liste des masters »)."

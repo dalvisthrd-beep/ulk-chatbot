@@ -102,7 +102,7 @@ def log_turn(session_id, question, reply, meta):
     """Append one turn. The session id is hashed (no way back to a person); no IP, name or account is stored."""
     row = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "session": hashlib.sha1(str(session_id).encode()).hexdigest()[:8],
            "question": clip(question, 300), "lang": meta.get("lang", ""), "intent": meta.get("intent", ""),
-           "confidence": meta.get("confidence", ""), "reply": str(reply or "")[:2000]}
+           "confidence": meta.get("confidence", ""), "reply": str(reply or "")[:2000], "llm": bool(meta.get("llm"))}
     os.makedirs(DIR, exist_ok=True)
     with _lock, open(TURNS, "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")

@@ -17,3 +17,5 @@ services:
         sync: false          # you type it in the Render dashboard
       - key: ULK_SECRET_KEY
         generateValue: true
+      - key: GROQ_API_KEY
+        sync: false          # optional: paste your Groq key in the Render dashboard (AI polish is ON when it is set)

@@ -259,3 +259,31 @@ To change what the bot does with an *existing* answer (fees, contacts...) use th
 
 ## Conversation history in the admin page
 Admin page -> **🗨 Conversations**: every conversation (one browser session; a pause of over an hour starts a new one), newest first, with message count, languages and a ⚠ count of doubtful answers. Search any word in questions or replies, filter "Needs review", click a conversation to read it as a chat (with intent and confidence of each reply), press **🎓 Teach the right answer** under a doubtful reply to add it to `taught_answers.csv` at once, download everything as `conversations.txt`, or clear it (a `.bak` copy is kept). Names, IP addresses and accounts are never stored; the browser session is stored only as a short hash.
+
+
+## Adding programmes from the admin page (no code change, no retraining)
+Admin page -> **➕ Programmes** -> *+ Add row* -> fill the row -> *Save*. The bot uses it at once, without restart:
+- title, short name, level (bachelor / master / mba / phd / advdip / btech), institution (ulk / upi), school or field, duration;
+- aliases: other names people use, separated by `;` (e.g. `nursing; soins infirmiers`) - this is how the bot recognises the programme in any language;
+- campuses (`Kigali;Gisenyi`) and fees in Rwf per year (`fee_day`, `fee_evening`, or `fee_year`). Leave a fee empty if unknown - the bot will then not state one.
+The bot then answers fees, duration, campus, how to apply and the guided enquiry for it, and the programme appears in "list bachelors" / "list masters" / "UPI programmes".
+Modules can be added to it in the **Course catalogue** tab (programme_id = `custom_` + the title in small letters with `_`, e.g. `custom_bachelor_of_nursing_science`).
+The data lives in `custom_programmes.csv`. On Render's free plan the disk is erased at each deploy: download the file after editing and commit it to GitHub.
+Test: `python custom_prog_test.py`.
+
+## Changing the admin password
+Log in to `/admin` -> **🔑 Change password** (top right): current password, new one (8 characters or more), new one again. Other browsers that were logged in are logged out. The new password is kept as a salted hash in `admin_password.json` (listed in `.gitignore`, so it is never pushed to GitHub).
+On Render's free plan that file is erased at each deploy and the password goes back to the `ULK_ADMIN_PASSWORD` environment variable: for a permanent change, also change `ULK_ADMIN_PASSWORD` in the Render dashboard.
+Forgot it? Delete `admin_password.json`, or set `ULK_ADMIN_RESET=1`, and use `ULK_ADMIN_PASSWORD` again.
+
+
+## AI polish with Groq (optional, ON when the key is set)
+The bot finds the **verified answer** exactly as before; Groq only rewrites it so it sounds natural and answers the question that was asked.
+Safety checks: the rewrite is used only if every number, amount, date, e-mail, link and programme name in it is in the verified answer (and most of the figures are kept). Otherwise - or if Groq is slow, down, out of quota or the key is wrong - the verified answer is sent unchanged, so the chat never breaks.
+- Set `GROQ_API_KEY` in the Render dashboard (Environment). Never write the key in the code or on GitHub. No key = the layer is simply off.
+- `ULK_LLM=0` switches it off even with a key. `ULK_LLM_MODEL` changes the model (default `openai/gpt-oss-120b`; Groq retires models, see console.groq.com/docs/deprecations - the older `llama-3.3-70b-versatile` was announced as retired in August 2026). `ULK_LLM_LANGS` lists the polished languages (default `en,fr,sw,ar`; add `rw` if you are happy with the Kinyarwanda result - a native speaker should judge).
+- Not polished: greetings, small talk, the guided enquiry, the checklist, long lists, the calendar, module lists and "I did not understand" replies.
+- Admin page -> **🤖 AI polish**: status, counters (rewritten / sent unchanged / errors) and a **Test the connection** button. Conversations log which replies were rewritten.
+- Groq's free tier has rate limits (about 30 requests/minute and 200,000 tokens/day for the gpt-oss models when this was written). When a limit is hit the verified answers are used.
+- The question and the verified answer are sent to Groq; no name, IP or account is sent.
+- Test without Groq: `python llm_test.py` (a fake local server).

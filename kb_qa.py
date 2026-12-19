@@ -593,3 +593,26 @@ def office_line(text, lang):
         return ""
     U = UI.get(lang, UI["en"])
     return f"\n\n{U['office_for']} **{tp['responsible_office']}**. {U['unconf']}"
+
+
+# ----------------------------------------------------------------------------- "is civil / electrical engineering available?" (UPI departments)
+DEPT_CIVIL = re.compile(r"genie civil|ingenierie civile|civil engineering|ubwubatsi|uhandisi wa ujenzi|الهندسة المدنية|هندسة مدنية")
+DEPT_ELEC = re.compile(r"genie electrique|ingenierie electrique|electrical engineering|electrical and electronics|uhandisi wa umeme|الهندسة الكهربائية|هندسة كهربائية")
+DEPT_OTHER = re.compile(r"frais|cout|combien|fees?\b|cost|price|amafaranga|ibiciro|ada\b|bei\b|رسوم|سعر|duree|duration|how long|imyaka|miaka|مدة|"
+                        r"module|cours\b|courses|inscri|postul|admission|appl|kwiyandikisha|kuomba|التسجيل|القبول|contact|campus|kigali|gisenyi|ou se|où|where|"
+                        r"horaire|bourse|scholarship|master|licence|bachelor|b-?tech|diplom|diploma")
+YES_DEPT = {"en": "Yes, UPI offers it.", "fr": "Oui, l'UPI le propose.", "rw": "Yego, UPI irabyigisha.", "sw": "Ndiyo, UPI inatoa.", "ar": "نعم، يقدّمه UPI."}
+
+
+def dept_answer(text, lang, static_answer):
+    """Plain availability question about civil or electrical engineering at UPI -> 'yes' + that department's programmes (verified text)."""
+    t = fold(text) + " " + text.lower()
+    if DEPT_OTHER.search(t):
+        return None
+    civil, elec = DEPT_CIVIL.search(t), DEPT_ELEC.search(t)
+    if bool(civil) == bool(elec):
+        return None
+    lines = static_answer.split("\n")
+    if len(lines) < 4:
+        return None
+    return YES_DEPT.get(lang, YES_DEPT["en"]) + "\n" + lines[1 if civil else 2] + "\n" + lines[3]

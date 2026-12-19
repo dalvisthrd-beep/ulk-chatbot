@@ -7,6 +7,7 @@ Every save keeps a backup in backups/ (last 20 per file). Calendar and course ch
 import csv
 import datetime
 import glob
+import hashlib
 import hmac
 import io
 import json
@@ -22,20 +23,53 @@ from flask import Blueprint, jsonify, request, session
 import overrides
 import usage_log
 from kb_intents import INTENTS
+import kb_programmes
 from kb_programmes import BY_ID
 import i18n
+import llm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 bp = Blueprint("admin", __name__)
 PASSWORD = os.environ.get("ULK_ADMIN_PASSWORD") or secrets.token_urlsafe(9)
 GENERATED = not os.environ.get("ULK_ADMIN_PASSWORD")
-CSVS = {"calendar": "academic_calendar.csv", "courses": "course_catalogue.csv", "offices": "office_directory.csv", "taught": "taught_answers.csv"}
+CSVS = {"calendar": "academic_calendar.csv", "courses": "course_catalogue.csv", "offices": "office_directory.csv", "taught": "taught_answers.csv", "programmes": "custom_programmes.csv"}
 CATEGORIES = {"intake", "teaching", "break", "holiday", "graduation", "event", "end", "internship", "defense"}
 LANGS = ["en", "fr", "rw", "sw", "ar"]
 
 
+PW_FILE = os.path.join(HERE, "admin_password.json")     # password changed on the admin page (salted hash, never the password itself)
+
+
+def _saved_pw():
+    if os.environ.get("ULK_ADMIN_RESET"):                # emergency: ignore the saved password and use ULK_ADMIN_PASSWORD again
+        return None
+    try:
+        with open(PW_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return bytes.fromhex(d["salt"]), bytes.fromhex(d["hash"])
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def _hash(pw, salt):
+    return hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 200_000)
+
+
+def check_password(pw):
+    saved = _saved_pw()
+    if saved:
+        return hmac.compare_digest(_hash(pw, saved[0]), saved[1])
+    return hmac.compare_digest(pw.encode(), PASSWORD.encode())
+
+
+def pw_version():
+    """Changes whenever the password changes, so sessions opened with the old password stop working."""
+    saved = _saved_pw()
+    return saved[1].hex()[:12] if saved else "env"
+
+
 def authed():
-    return session.get("admin") is True
+    return session.get("admin") is True and session.get("pv") == pw_version()
 
 
 def need_auth(fn):
@@ -74,6 +108,7 @@ def backup(path):
 
 def validate(name, header, rows):
     errs = []
+    kb_programmes.refresh()
     idx = {h: i for i, h in enumerate(header)}
     for n, r in enumerate(rows, 1):
         g = lambda c: r[idx[c]].strip() if c in idx else ""
@@ -84,6 +119,18 @@ def validate(name, header, rows):
                 errs.append(f"row {n}: year must be a number 1-6")
             if not g("module"):
                 errs.append(f"row {n}: module name is empty")
+        elif name == "programmes":
+            if not g("title"):
+                errs.append(f"row {n}: the programme title is empty")
+            if g("level").lower() not in kb_programmes.LEVELS:
+                errs.append(f"row {n}: level '{g('level')}' must be one of {list(kb_programmes.LEVELS)}")
+            if g("institution").lower() not in ("ulk", "upi"):
+                errs.append(f"row {n}: institution must be ulk or upi")
+            for c in ("fee_day", "fee_evening", "fee_year"):
+                if g(c) and not g(c).replace(",", "").replace(" ", "").isdigit():
+                    errs.append(f"row {n}: {c} must be digits only (Rwf per year)")
+            if kb_programmes.custom_id(g("title")) in {p["id"] for p in kb_programmes._BASE}:
+                errs.append(f"row {n}: '{g('title')}' already exists in the standard list")
         elif name == "taught":
             if not g("question"):
                 errs.append(f"row {n}: the question is empty")
@@ -116,17 +163,54 @@ def validate(name, header, rows):
 @bp.post("/admin/login")
 def login():
     pw = str((request.get_json(silent=True) or {}).get("password", ""))
-    if hmac.compare_digest(pw.encode(), PASSWORD.encode()):
+    if check_password(pw):
         session["admin"] = True
+        session["pv"] = pw_version()
         return jsonify(ok=True)
     time.sleep(1.0)
     return jsonify(error="wrong password"), 403
+
+
+@bp.post("/admin/password")
+@need_auth
+def change_password():
+    d = request.get_json(silent=True) or {}
+    cur, new, new2 = str(d.get("current", "")), str(d.get("new", "")), str(d.get("confirm", ""))
+    if not check_password(cur):
+        time.sleep(1.0)
+        return jsonify(error="The current password is wrong."), 403
+    if len(new) < 8:
+        return jsonify(error="The new password must have at least 8 characters."), 400
+    if new != new2:
+        return jsonify(error="The two new passwords are not the same."), 400
+    if new == cur:
+        return jsonify(error="The new password must be different from the current one."), 400
+    salt = secrets.token_bytes(16)
+    tmp = PW_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"salt": salt.hex(), "hash": _hash(new, salt).hex()}, f)
+    os.replace(tmp, PW_FILE)
+    session["pv"] = pw_version()                        # this browser stays logged in; every other session is logged out
+    return jsonify(ok=True)
 
 
 @bp.post("/admin/logout")
 def logout():
     session.clear()
     return jsonify(ok=True)
+
+
+@bp.get("/admin/llm")
+@need_auth
+def llm_status():
+    return jsonify(llm.status())
+
+
+@bp.post("/admin/llm/test")
+@need_auth
+def llm_test():
+    ok, msg = llm.test_call()
+    return jsonify(works=ok, message=msg, stats=llm.status())
 
 
 @bp.get("/admin/status")
@@ -139,6 +223,7 @@ def status():
 def get_csv(name):
     if name not in CSVS:
         return jsonify(error="unknown file"), 404
+    kb_programmes.refresh()
     comments, header, rows = read_csv(name)
     return jsonify(header=header, rows=rows, comments=[c.lstrip("# ").strip() for c in comments][:6],
                    programmes=sorted(BY_ID) if name == "courses" else [], categories=sorted(CATEGORIES))
@@ -317,32 +402,37 @@ textarea,select,input.t{width:100%;border:1px solid var(--line);border-radius:8p
 .muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;border:1px solid var(--line)}
 #login{max-width:340px;margin:12vh auto}
 </style></head><body>
-<header><h1>🛠 ULK &amp; UPI Bot - Admin</h1><a class="btn" href="/">← Open the chatbot</a><button class="btn" id="out" style="display:none">Log out</button></header>
+<header><h1>🛠 ULK &amp; UPI Bot - Admin</h1><a class="btn" href="/">← Open the chatbot</a><button class="btn" id="pwb" style="display:none">🔑 Change password</button><button class="btn" id="out" style="display:none">Log out</button></header>
 <main id="m"></main>
 <script>
 const $=s=>document.querySelector(s),m=$('#m');
 const api=async(u,o)=>{const r=await fetch(u,o&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});let j={};try{j=await r.json()}catch(e){}j._s=r.status;return j};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function say(el,t,ok,det){el.innerHTML='<div class="msg '+(ok?'ok':'bad')+'">'+esc(t)+(det?'<br>'+det.map(esc).join('<br>'):'')+'</div>'}
-async function start(){const s=await api('/admin/status');if(!s.authed)return loginView();$('#out').style.display='';home()}
+async function start(){const s=await api('/admin/status');if(!s.authed)return loginView();$('#out').style.display='';$('#pwb').style.display='';home()}
 function loginView(){m.innerHTML='<div class="card" id="login"><h3>Admin login</h3><p class="muted">The password is in the terminal where you started app.py (or the ULK_ADMIN_PASSWORD you set).</p><input class="t" id="pw" type="password" placeholder="Password" autofocus><div class="row"><button class="btn pri" id="go">Log in</button></div><div id="lm"></div></div>';
  const go=async()=>{const r=await api('/admin/login',{password:$('#pw').value});r.ok?start():say($('#lm'),'Wrong password',false)};$('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()}}
 $('#out').onclick=async()=>{await api('/admin/logout',{});location.reload()};
-const TABS=[['calendar','📅 Academic calendar'],['courses','📚 Course catalogue'],['offices','🏢 Offices (confirm contacts)'],['taught','🎓 Taught answers'],['answers','💬 Answers'],['conv','🗨 Conversations'],['logs','📈 Questions, feedback &amp; website']];
+$('#pwb').onclick=()=>{m.innerHTML='<nav><button id="bk">← Back</button></nav><div class="card" id="pwc"><h3>Change the admin password</h3><p class="muted">At least 8 characters. Other browsers that are logged in will be logged out. It is stored as a salted hash in admin_password.json (on Render\'s free plan that file is erased at each deploy and the password returns to ULK_ADMIN_PASSWORD).</p><input class="t" id="p0" type="password" placeholder="Current password" autocomplete="current-password"><br><br><input class="t" id="p1" type="password" placeholder="New password" autocomplete="new-password"><br><br><input class="t" id="p2" type="password" placeholder="New password again" autocomplete="new-password"><div class="row"><button class="btn pri" id="ps">Change password</button></div><div id="pr"></div></div>';
+ $('#bk').onclick=()=>home();$('#ps').onclick=async()=>{const r=await api('/admin/password',{current:$('#p0').value,new:$('#p1').value,confirm:$('#p2').value});if(r.ok){say($('#pr'),'Password changed ✔ Use the new one next time you log in.',true);$('#p0').value=$('#p1').value=$('#p2').value=''}else say($('#pr'),r.error||'Error',false)}};
+const TABS=[['calendar','📅 Academic calendar'],['courses','📚 Course catalogue'],['offices','🏢 Offices (confirm contacts)'],['programmes','➕ Programmes'],['taught','🎓 Taught answers'],['answers','💬 Answers'],['conv','🗨 Conversations'],['llm','🤖 AI polish'],['logs','📈 Questions, feedback &amp; website']];
 function home(t='calendar'){m.innerHTML='<nav>'+TABS.map(x=>'<button data-t="'+x[0]+'" class="'+(x[0]===t?'on':'')+'">'+x[1]+'</button>').join('')+'</nav><div id="tab"></div>';
- m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>home(b.dataset.t));({calendar:()=>csvView('calendar'),courses:()=>csvView('courses'),offices:()=>csvView('offices'),taught:()=>csvView('taught'),answers:answersView,conv:convView,logs:logsView})[t]()}
-const W=h=>['module','units','en','fr','rw','sw','ar'].includes(h)?'min-width:280px':(['year','credits','hours','semester','code','start','end'].includes(h)?'min-width:80px':'');
+ m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>home(b.dataset.t));({calendar:()=>csvView('calendar'),courses:()=>csvView('courses'),offices:()=>csvView('offices'),taught:()=>csvView('taught'),programmes:()=>csvView('programmes'),answers:answersView,conv:convView,llm:llmView,logs:logsView})[t]()}
+const W=h=>['module','units','en','fr','rw','sw','ar','title','aliases','school','note'].includes(h)?'min-width:280px':(['year','credits','hours','semester','code','start','end'].includes(h)?'min-width:80px':'');
 async function csvView(name){const d=await api('/admin/csv/'+name),T=$('#tab');let H=d.header,R=d.rows;
  T.innerHTML='<div class="card"><p class="muted">'+d.comments.map(esc).join('<br>')+'</p><div class="row"><input class="t" id="flt" placeholder="Filter rows (type any text)..." style="max-width:320px"><button class="btn" id="add">+ Add row</button><button class="btn pri" id="save">💾 Save</button><span class="muted" id="cnt"></span></div><div id="res"></div><div class="wrap"><table id="tb"></table></div><p class="muted">Changes are live as soon as you save (no retraining). A backup of the old file is kept in the backups folder.</p></div>';
  const draw=()=>{const f=$('#flt').value.toLowerCase();$('#tb').innerHTML='<tr><th></th>'+H.map(h=>'<th style="'+W(h)+'">'+esc(h)+'</th>').join('')+'</tr>'+R.map((r,i)=>[r,i]).filter(([r])=>!f||r.join(' ').toLowerCase().includes(f)).map(([r,i])=>'<tr><td><button class="btn del" data-i="'+i+'" title="Delete row">✕</button></td>'+r.map((c,j)=>'<td><input style="'+W(H[j])+'" data-i="'+i+'" data-j="'+j+'" value="'+esc(c)+'"></td>').join('')+'</tr>').join('');
   $('#cnt').textContent=R.length+' rows';$('#tb').querySelectorAll('input').forEach(x=>x.oninput=()=>{R[+x.dataset.i][+x.dataset.j]=x.value});
   $('#tb').querySelectorAll('button.del').forEach(b=>b.onclick=()=>{if(confirm('Delete this row?')){R.splice(+b.dataset.i,1);draw()}})};
  $('#flt').oninput=draw;$('#add').onclick=()=>{const last=R[R.length-1]||[];R.push(H.map((h,j)=>name==='courses'&&j<2?last[j]||'':''));$('#flt').value='';draw();$('.wrap').scrollTop=1e9};
- $('#save').onclick=async()=>{const r=await api('/admin/csv/'+name,{rows:R});r.ok?say($('#res'),'Saved ✔ ('+r.rows+' rows). The bot uses it now.',true):say($('#res'),r.error||'Error',false,r.details)};draw()}
+ $('#save').onclick=async()=>{const r=await api('/admin/csv/'+name,{rows:R});r.ok?say($('#res'),'Saved ✔ ('+r.rows+' rows). The bot uses it now.'+(name==='programmes'?' Ask the bot about the new programme to check it.':''),true):say($('#res'),r.error||'Error',false,r.details)};draw()}
 async function answersView(){const d=await api('/admin/answers'),T=$('#tab');
  T.innerHTML='<div class="card"><p class="muted">Change the text of a fixed answer (greeting, hostels, library, PhD, ...). Handler answers built from tables (fees, contacts, calendar, modules) are edited in the other tabs. Saving an empty text removes your change and restores the original. Live immediately.</p><div class="row"><select id="tg" style="max-width:300px">'+d.tags.map(t=>'<option value="'+t.tag+'">'+t.tag+(d.overridden[t.tag]?' ✎':'')+'</option>').join('')+'</select><select id="lg" style="max-width:120px">'+d.langs.map(l=>'<option>'+l+'</option>').join('')+'</select></div><p class="muted">Original text:</p><pre id="def"></pre><p class="muted">Your version (leave empty to use the original):</p><textarea id="txt"></textarea><div class="row"><button class="btn pri" id="sv">💾 Save answer</button></div><div id="res"></div></div>';
  const load=async()=>{const r=await api('/admin/answer?tag='+$('#tg').value+'&lang='+$('#lg').value);$('#def').textContent=r.default||'(no text in this language - English is used)';$('#txt').value=r.override||''};
  $('#tg').onchange=$('#lg').onchange=load;$('#sv').onclick=async()=>{const r=await api('/admin/answer',{tag:$('#tg').value,lang:$('#lg').value,text:$('#txt').value});r.ok?say($('#res'),'Saved ✔',true):say($('#res'),r.error,false)};load()}
+async function llmView(){const T=$('#tab'),d=await api('/admin/llm');
+ T.innerHTML='<div class="card"><h3>🤖 AI polish (Groq)</h3><p class="muted">The bot finds the verified answer first; Groq only rewrites it so it sounds natural and answers the question asked. Any number, contact, link or programme name that is not in the verified answer makes the bot send the verified answer unchanged.</p><p><b>Status:</b> '+(d.enabled?'<span style="color:#15803d">ON</span>':'<span style="color:#b91c1c">OFF</span>')+' &middot; key '+(d.has_key?'set':'<b>missing</b> (set GROQ_API_KEY in Render)')+' &middot; model <code>'+esc(d.model||'')+'</code> &middot; languages '+esc((d.langs||[]).join(', '))+(d.paused?' &middot; paused '+d.paused+' s':'')+'</p><p>Rewritten: <b>'+d.ok+'</b> &middot; sent unchanged after a failed check: <b>'+d.rejected+'</b> &middot; Groq errors: <b>'+d.errors+'</b></p>'+(d.last_error?'<p class="muted">Last error: '+esc(d.last_error)+'</p>':'')+(d.last_reject?'<p class="muted">Last rejected rewrite: '+esc(d.last_reject)+'</p>':'')+'<div class="row"><button class="btn pri" id="lt">Test the connection</button></div><div id="lr"></div></div>';
+ $('#lt').onclick=async()=>{$('#lt').disabled=true;say($('#lr'),'Calling Groq...',true);const r=await api('/admin/llm/test',{});$('#lt').disabled=false;say($('#lr'),r.works?'Works ✔ Sample reply: '+r.message:(r.message||'Error '+r._s),!!r.works)}}
 async function logsView(){const d=await api('/admin/logs'),T=$('#tab');
  const tbl=(x,n)=>'<div class="card"><div class="row"><b>'+n+' ('+x.rows.length+')</b>'+(x.rows.length?'<button class="btn del" data-c="'+n.split(' ')[0].toLowerCase()+'">Clear (keeps a .bak)</button>':'')+'</div>'+(x.rows.length?'<div class="wrap"><table><tr>'+x.header.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+x.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>':'<p class="muted">Nothing yet.</p>')+'</div>';
  const exs='<div class="card"><b>Real failure examples by type</b><p class="muted">The most recent questions of each kind - copy them into the training phrases (kb_intents.py / language files) and run python train.py, or into your report.</p>'+Object.values(d.examples).map(v=>'<p><b>'+esc(v.label)+'</b> - '+v.count+' case(s)</p>'+(v.rows.length?'<ul>'+v.rows.map(r=>'<li>“'+esc(r[0])+'” <span class="muted">(intent: '+esc(r[1]||'-')+', '+esc(r[2]||'-')+')</span></li>').join('')+'</ul>':'<p class="muted">none yet</p>')).join('')+'</div>';

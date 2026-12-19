@@ -145,3 +145,93 @@ for pid, nm, dept, al in [
         "ULK Polytechnic Institute - " + UPI_DEPT[dept], "1 year", al, BT_FEES, thesis=360_000)
 
 BY_ID = {p["id"]: p for p in PROGRAMMES}
+
+
+# ---------------------------------------------------------------- programmes added on the admin page (custom_programmes.csv)
+import csv
+import os
+import re
+
+_BASE = list(PROGRAMMES)
+CUSTOM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "custom_programmes.csv")
+ON_CHANGE = []                      # callbacks run after the list changed (name matching, word lists)
+_state = {"mtime": "unset"}
+LEVELS = ("bachelor", "master", "mba", "phd", "advdip", "btech")
+CUSTOM_HEADER = ["title", "short", "level", "institution", "school", "duration", "aliases", "campuses",
+                 "fee_day", "fee_evening", "fee_year", "note"]
+
+
+FAMILY = {"bachelor": "Bachelor", "master": "Master's", "mba": "MBA", "phd": "PhD", "advdip": "Advanced Diploma (A1)", "btech": "Bachelor of Technology (A0)"}
+
+
+def custom_id(title):
+    return "custom_" + re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:40]
+
+
+def _money(v):
+    v = re.sub(r"[^0-9]", "", str(v or ""))
+    return int(v) if v else 0
+
+
+def read_custom_rows():
+    """Rows of custom_programmes.csv as dicts ([] when the file does not exist)."""
+    try:
+        with open(CUSTOM_PATH, encoding="utf-8-sig", newline="") as f:
+            body = [ln for ln in f.read().splitlines() if ln.strip() and not ln.startswith("#")]
+    except OSError:
+        return []
+    return [r for r in csv.DictReader(body) if (r.get("title") or "").strip()]
+
+
+def _build_custom(r):
+    title = r["title"].strip()
+    level = (r.get("level") or "bachelor").strip().lower()
+    inst = (r.get("institution") or "ulk").strip().lower()
+    if level not in LEVELS or inst not in ("ulk", "upi"):
+        return None
+    campuses = [c.strip().capitalize() for c in re.split(r"[;,/]", r.get("campuses") or "") if c.strip()] or (["-"] if inst == "upi" else ["Kigali"])
+    fees = []
+    for c in campuses:
+        for col, mode, label in (("fee_day", "day", "Day"), ("fee_evening", "evening", "Evening & Weekend"), ("fee_year", "all", "Per year")):
+            amt = _money(r.get(col))
+            if amt:
+                fees.append(_fee(c, mode, label, amt))
+    short = (r.get("short") or "").strip() or re.sub(r"^(bachelor|master|advanced diploma|doctor)[a-z ]*? (of|in) ", "", title, flags=re.I)
+    raw = [a.strip().lower() for a in re.split(r"[;,]", r.get("aliases") or "") if a.strip()]
+    raw += [short.lower(), title.lower()]
+    prog = dict(id=custom_id(title), title=title, short=short, family=FAMILY[level], level=level, inst=inst,
+                school=(r.get("school") or "").strip() or "Other programmes", duration=(r.get("duration") or "").strip(),
+                aliases=[a.split() for a in dict.fromkeys(raw)], fees=fees, modules=None, thesis=None,
+                note=(r.get("note") or "").strip() or None, custom=True, alias_raw=list(dict.fromkeys(raw)))
+    return prog
+
+
+def refresh():
+    """Re-read custom_programmes.csv when it changed (the lists are updated in place, no restart or retraining). True if changed."""
+    try:
+        st = os.stat(CUSTOM_PATH)
+        m = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        m = None
+    if m == _state["mtime"]:
+        return False
+    _state["mtime"] = m
+    custom, seen = [], {p["id"] for p in _BASE}
+    for r in read_custom_rows():
+        c = _build_custom(r)
+        if c and c["id"] not in seen:
+            seen.add(c["id"])
+            custom.append(c)
+    PROGRAMMES[:] = _BASE + custom
+    BY_ID.clear()
+    BY_ID.update({q["id"]: q for q in PROGRAMMES})
+    for cb in ON_CHANGE:
+        cb()
+    return True
+
+
+def custom_programmes():
+    return [q for q in PROGRAMMES if q.get("custom")]
+
+
+refresh()

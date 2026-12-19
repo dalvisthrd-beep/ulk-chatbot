@@ -1,0 +1,4 @@
+﻿# Programmes added on the admin page. One row = one programme. level: bachelor / master / mba / phd / advdip / btech. institution: ulk or upi.
+# aliases: other names people use, separated by ; (e.g. nursing; infirmier). campuses: Kigali;Gisenyi. Fees in Rwf per year (digits only; leave empty if unknown).
+# Live as soon as you save: no retraining, no restart.
+title,short,level,institution,school,duration,aliases,campuses,fee_day,fee_evening,fee_year,note
