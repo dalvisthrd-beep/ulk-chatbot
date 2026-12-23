@@ -298,3 +298,6 @@ Render's free disk is erased at every deploy/restart. With a database the bot ke
 - Admin page -> **🗄 Database**: status, last restore, **Test the database**, **Save all admin files to the database now** (do this once after connecting).
 - `sqlite:///file.db` works as a local stand-in. Test: `python store_test.py`.
 - Free-tier Neon pauses when idle: the first request after a pause is slightly slower. Check Neon's current free limits when you sign up.
+
+## "Do we have class today?" / "Are we on vacation now?"
+The bot knows today's date (Kigali time) and answers from `academic_calendar.csv`: public holiday, break (vacation, with the date classes resume, and any programme still running such as Education holiday classes), or teaching period. Students can say "I am in master" and the bot remembers it for the session: Master's/MBA/PhD classes are weekend-only in `class_schedule.csv` (admin page -> 🗓 Class days: live, saved to the database). Levels not listed there get no weekday rule, only the calendar. Answers always tell the student to check their own timetable for the hours. Test: `python status_test.py`.

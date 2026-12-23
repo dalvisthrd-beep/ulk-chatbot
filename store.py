@@ -18,7 +18,7 @@ import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TRACKED = ["academic_calendar.csv", "course_catalogue.csv", "office_directory.csv", "taught_answers.csv", "custom_programmes.csv",
+TRACKED = ["academic_calendar.csv", "course_catalogue.csv", "office_directory.csv", "taught_answers.csv", "custom_programmes.csv", "class_schedule.csv",
            "custom_answers.json", "admin_password.json"]
 LOGS = {"unanswered": ["time", "question", "lang", "intent", "confidence", "why"],
         "feedback": ["time", "rating", "question", "reply", "lang", "intent"]}

@@ -1,0 +1,7 @@
+# Which weekdays classes are held, per level. Used to answer "do we have class today / tomorrow?" together with academic_calendar.csv.
+# level is one of: master, mba, phd. days = mon;tue;wed;thu;fri;sat;sun separated by ; . A level that is not listed has no weekday rule (the bot then only uses the calendar).
+# Edit on the admin page (Class schedule tab): live, no redeploy.
+level,days
+master,sat;sun
+mba,sat;sun
+phd,sat;sun

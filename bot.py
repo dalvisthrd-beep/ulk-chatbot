@@ -28,6 +28,7 @@ import kb_programmes
 from kb_programmes import PROGRAMMES, BY_ID, REG_FEE, MEDICAL, RENEWAL, MASTER_MODULE
 from nlp import extract, CAMPUS_WORDS as CAMPUS_WORDS_ALL, MODE_WORDS as MODE_WORDS_ALL
 from kb_calendar import calendar_answer
+import kb_status
 from kb_courses import modules_answer, search_answer, year_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -794,6 +795,12 @@ class ChatBot:
         if tag == "academic_calendar":
             s["cal_q"] = text
 
+        kb_status._level(text, s)                                # remember "I am in master" for later "class today?" questions
+        if not ent.progs:                                        # "do we have class today?" / "are we on vacation now?" -> today's date + calendar
+            st = kb_status.answer(text, lang, s)
+            if st:
+                meta["intent"] = "calendar_status"
+                return st, meta
         da = kb_qa.dept_answer(text, lang, self._static("upi_departments", lang, "upi"))
         if da:                                                   # "is civil engineering available?" -> yes + the programmes of that department
             meta["intent"] = "upi_departments"

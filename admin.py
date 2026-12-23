@@ -34,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 bp = Blueprint("admin", __name__)
 PASSWORD = os.environ.get("ULK_ADMIN_PASSWORD") or secrets.token_urlsafe(9)
 GENERATED = not os.environ.get("ULK_ADMIN_PASSWORD")
-CSVS = {"calendar": "academic_calendar.csv", "courses": "course_catalogue.csv", "offices": "office_directory.csv", "taught": "taught_answers.csv", "programmes": "custom_programmes.csv"}
+CSVS = {"calendar": "academic_calendar.csv", "courses": "course_catalogue.csv", "offices": "office_directory.csv", "taught": "taught_answers.csv", "programmes": "custom_programmes.csv", "schedule": "class_schedule.csv"}
 CATEGORIES = {"intake", "teaching", "break", "holiday", "graduation", "event", "end", "internship", "defense"}
 LANGS = ["en", "fr", "rw", "sw", "ar"]
 
@@ -121,6 +121,12 @@ def validate(name, header, rows):
                 errs.append(f"row {n}: year must be a number 1-6")
             if not g("module"):
                 errs.append(f"row {n}: module name is empty")
+        elif name == "schedule":
+            if g("level").lower() not in ("master", "mba", "phd"):
+                errs.append(f"row {n}: level must be master, mba or phd")
+            ds = [d.strip().lower()[:3] for d in g("days").split(";") if d.strip()]
+            if not ds or any(d not in ("mon", "tue", "wed", "thu", "fri", "sat", "sun") for d in ds):
+                errs.append(f"row {n}: days must be mon;tue;wed;thu;fri;sat;sun separated by ;  (e.g. sat;sun)")
         elif name == "programmes":
             if not g("title"):
                 errs.append(f"row {n}: the programme title is empty")
@@ -438,9 +444,9 @@ function loginView(){m.innerHTML='<div class="card" id="login"><h3>Admin login</
 $('#out').onclick=async()=>{await api('/admin/logout',{});location.reload()};
 $('#pwb').onclick=()=>{m.innerHTML='<nav><button id="bk">← Back</button></nav><div class="card" id="pwc"><h3>Change the admin password</h3><p class="muted">At least 8 characters. Other browsers that are logged in will be logged out. It is stored as a salted hash in admin_password.json (on Render\'s free plan that file is erased at each deploy and the password returns to ULK_ADMIN_PASSWORD).</p><input class="t" id="p0" type="password" placeholder="Current password" autocomplete="current-password"><br><br><input class="t" id="p1" type="password" placeholder="New password" autocomplete="new-password"><br><br><input class="t" id="p2" type="password" placeholder="New password again" autocomplete="new-password"><div class="row"><button class="btn pri" id="ps">Change password</button></div><div id="pr"></div></div>';
  $('#bk').onclick=()=>home();$('#ps').onclick=async()=>{const r=await api('/admin/password',{current:$('#p0').value,new:$('#p1').value,confirm:$('#p2').value});if(r.ok){say($('#pr'),'Password changed ✔ Use the new one next time you log in.',true);$('#p0').value=$('#p1').value=$('#p2').value=''}else say($('#pr'),r.error||'Error',false)}};
-const TABS=[['calendar','📅 Academic calendar'],['courses','📚 Course catalogue'],['offices','🏢 Offices (confirm contacts)'],['programmes','➕ Programmes'],['taught','🎓 Taught answers'],['answers','💬 Answers'],['conv','🗨 Conversations'],['db','🗄 Database'],['llm','🤖 AI polish'],['logs','📈 Questions, feedback &amp; website']];
+const TABS=[['calendar','📅 Academic calendar'],['courses','📚 Course catalogue'],['offices','🏢 Offices (confirm contacts)'],['programmes','➕ Programmes'],['schedule','🗓 Class days'],['taught','🎓 Taught answers'],['answers','💬 Answers'],['conv','🗨 Conversations'],['db','🗄 Database'],['llm','🤖 AI polish'],['logs','📈 Questions, feedback &amp; website']];
 function home(t='calendar'){m.innerHTML='<nav>'+TABS.map(x=>'<button data-t="'+x[0]+'" class="'+(x[0]===t?'on':'')+'">'+x[1]+'</button>').join('')+'</nav><div id="tab"></div>';
- m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>home(b.dataset.t));({calendar:()=>csvView('calendar'),courses:()=>csvView('courses'),offices:()=>csvView('offices'),taught:()=>csvView('taught'),programmes:()=>csvView('programmes'),answers:answersView,conv:convView,llm:llmView,db:dbView,logs:logsView})[t]()}
+ m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>home(b.dataset.t));({calendar:()=>csvView('calendar'),courses:()=>csvView('courses'),offices:()=>csvView('offices'),taught:()=>csvView('taught'),programmes:()=>csvView('programmes'),schedule:()=>csvView('schedule'),answers:answersView,conv:convView,llm:llmView,db:dbView,logs:logsView})[t]()}
 const W=h=>['module','units','en','fr','rw','sw','ar','title','aliases','school','note'].includes(h)?'min-width:280px':(['year','credits','hours','semester','code','start','end'].includes(h)?'min-width:80px':'');
 async function csvView(name){const d=await api('/admin/csv/'+name),T=$('#tab');let H=d.header,R=d.rows;
  T.innerHTML='<div class="card"><p class="muted">'+d.comments.map(esc).join('<br>')+'</p><div class="row"><input class="t" id="flt" placeholder="Filter rows (type any text)..." style="max-width:320px"><button class="btn" id="add">+ Add row</button><button class="btn pri" id="save">💾 Save</button><span class="muted" id="cnt"></span></div><div id="res"></div><div class="wrap"><table id="tb"></table></div><p class="muted">Changes are live as soon as you save (no retraining). A backup of the old file is kept in the backups folder.</p></div>';
