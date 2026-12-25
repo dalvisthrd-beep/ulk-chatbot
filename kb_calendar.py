@@ -62,6 +62,56 @@ def _load():
     return _cache
 
 
+def today_():
+    """Today's date in Rwanda (Africa/Kigali). ULK_TODAY=YYYY-MM-DD overrides it (tests)."""
+    v = os.environ.get("ULK_TODAY")
+    if v:
+        return dt.date.fromisoformat(v)
+    try:
+        from zoneinfo import ZoneInfo
+        return dt.datetime.now(ZoneInfo("Africa/Kigali")).date()
+    except Exception:
+        return (dt.datetime.utcnow() + dt.timedelta(hours=2)).date()
+
+
+def year_label(today=None):
+    """Academic year in force on `today` (Sept-Aug), e.g. '2026-2027'. Used instead of a year typed in the file title, so a new calendar never shows last year's label."""
+    t = today or today_()
+    y = t.year if t.month >= 9 else t.year - 1
+    return f"{y}-{y + 1}"
+
+
+def title(today=None):
+    base = _load()["title"]
+    lab = year_label(today)
+    return re.sub(r"\d{4}\s*[-–/]\s*\d{4}", lab, base) if re.search(r"\d{4}\s*[-–/]\s*\d{4}", base) else f"{base} {lab}"
+
+
+def coverage():
+    """(first start, last end) of the calendar rows, or (None, None)."""
+    try:
+        rows = _load()["rows"]
+    except OSError:
+        return None, None
+    return (min(r["start"] for r in rows), max(r["end"] for r in rows)) if rows else (None, None)
+
+
+STALE = {"en": "ℹ️ The academic calendar I have ends on {d}. The calendar for the new academic year has not been added yet, so I can't confirm dates after that. Please check with ULK: info@ulk.ac.rw",
+         "fr": "ℹ️ Le calendrier académique que j'ai se termine le {d}. Celui de la nouvelle année académique n'a pas encore été ajouté, je ne peux donc pas confirmer les dates après cela. Contactez l'ULK : info@ulk.ac.rw",
+         "rw": "ℹ️ Ingengabihe mfite irarangira ku wa {d}. Iy'umwaka mushya w'amashuri ntirashyirwamo, ntabwo rero nshobora kwemeza amatariki akurikiraho. Mubaze ULK: info@ulk.ac.rw",
+         "sw": "ℹ️ Kalenda niliyo nayo inaisha tarehe {d}. Kalenda ya mwaka mpya wa masomo bado haijaongezwa, kwa hivyo siwezi kuthibitisha tarehe baada ya hapo. Wasiliana na ULK: info@ulk.ac.rw",
+         "ar": "ℹ️ ينتهي التقويم الذي لدي في {d}. لم تتم إضافة تقويم العام الأكاديمي الجديد بعد، لذلك لا أستطيع تأكيد التواريخ بعد ذلك. تواصل مع ULK: info@ulk.ac.rw"}
+
+
+def stale_note(lang="en", today=None):
+    """Text to show when the calendar has nothing from today on (admin has not added the new year yet), else ''."""
+    first, last = coverage()
+    t = today or today_()
+    if last is None or last < t:
+        return STALE.get(lang, STALE["en"]).format(d=last.strftime("%d/%m/%Y") if last else "-")
+    return ""
+
+
 def _fmt(r):
     d = lambda x: x.strftime("%d/%m/%Y")
     return d(r["start"]) if r["start"] == r["end"] else f"{d(r['start'])} – {d(r['end'])}"
@@ -91,13 +141,14 @@ def calendar_answer(text, lang="en", today=None):
             sel = narrowed or sel
     label = ""
     if NEXT_RE.search(t):
-        today = today or dt.date.today()
+        today = today or today_()
         up = [r for r in sel if r["end"] >= today]
         if up:
             sel, label = up[:6], f" - {ui['upcoming']}"
     if not sel:
         return ui["none"]
-    out = [f"📅 **{cal['title']}**{label}"]
+    stale = stale_note(lang, today)
+    out = ([stale, ""] if stale else []) + [f"📅 **{title(today)}**{label}"]
     for r in sel:
         out.append(f"• {_fmt(r)}: {r['text'].get(lang) or r['text']['en']}")
     if chosen == "exam":
@@ -113,7 +164,7 @@ def next_intakes(lang="en", today=None, n=2):
         rows = _load()["rows"]
     except OSError:
         return []
-    today = today or dt.date.today()
+    today = today or today_()
     up = [r for r in rows if r["cat"] == "intake" and "Year 1" in r["text"]["en"] and r["end"] >= today]
     return [(r["start"], r["text"].get(lang) or r["text"]["en"]) for r in up[:n]]
 

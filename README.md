@@ -301,3 +301,10 @@ Render's free disk is erased at every deploy/restart. With a database the bot ke
 
 ## "Do we have class today?" / "Are we on vacation now?"
 The bot knows today's date (Kigali time) and answers from `academic_calendar.csv`: public holiday, break (vacation, with the date classes resume, and any programme still running such as Education holiday classes), or teaching period. Students can say "I am in master" and the bot remembers it for the session: Master's/MBA/PhD classes are weekend-only in `class_schedule.csv` (admin page -> 🗓 Class days: live, saved to the database). Levels not listed there get no weekday rule, only the calendar. Answers always tell the student to check their own timetable for the hours. Test: `python status_test.py`.
+
+## New academic year: updating the calendar
+- Admin page -> 📅 Academic calendar -> **📥 Import CSV**: choose the new year's CSV file (or paste it) and pick **Replace all current rows** or **Add to the current rows**. Columns are matched by name (`start,end,category,en` plus optional `fr,rw,sw,ar`). Dates are `YYYY-MM-DD`; category is one of intake, teaching, break, holiday, graduation, event, end, internship, defense. Nothing is saved if one row is wrong (the page lists the problems); a backup of the old file is kept.
+- The bot answers "do we have class today / are we on vacation / when is the next intake" from these dates and from today's date, so use the categories `teaching`, `break` and `holiday` for the periods that decide this.
+- The year shown in the answers ("Academic Calendar 2026-2027") is computed from today's date, so it cannot stay stuck on last year's label.
+- When the calendar has no dates from today on, the bot says the calendar for the new academic year has not been added yet and points to info@ulk.ac.rw. The admin page warns when you save a calendar that ends within 60 days.
+- Test: `python calendar_year_test.py`.

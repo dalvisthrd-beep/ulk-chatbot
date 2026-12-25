@@ -88,14 +88,7 @@ def is_status_question(text):
 
 
 def today():
-    v = os.environ.get("ULK_TODAY")
-    if v:
-        return dt.date.fromisoformat(v)
-    try:
-        from zoneinfo import ZoneInfo
-        return dt.datetime.now(ZoneInfo("Africa/Kigali")).date()
-    except Exception:
-        return (dt.datetime.utcnow() + dt.timedelta(hours=2)).date()
+    return kb_calendar.today_()
 
 
 def schedule():
@@ -153,6 +146,9 @@ def answer(text, lang, s, today_=None):
         return None
     if not rows:
         return None
+    stale = kb_calendar.stale_note(lang, (today_ or today()) + dt.timedelta(days=1 if TOMORROW_RX.search(fold(text) + " " + text) else 0))
+    if stale:
+        return stale
     tom = bool(TOMORROW_RX.search(fold(text) + " " + text))
     d = (today_ or today()) + dt.timedelta(days=1 if tom else 0)
     when = WHEN[lang][1 if tom else 0]

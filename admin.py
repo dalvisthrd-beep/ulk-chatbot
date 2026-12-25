@@ -12,6 +12,7 @@ import hmac
 import io
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -270,6 +271,11 @@ def save_csv(name):
     errs = validate(name, header, rows)
     if errs:
         return jsonify(error="Not saved - please fix:", details=errs), 400
+    return jsonify(ok=True, rows=len(rows), warn=_write_csv(name, comments, header, rows))
+
+
+def _write_csv(name, comments, header, rows):
+    """Write a CSV (keeping its comment lines), back it up, copy it to the database. Returns warning text ('' if none)."""
     path = os.path.join(HERE, CSVS[name])
     backup(path)
     buf = io.StringIO()
@@ -280,7 +286,46 @@ def save_csv(name):
     w.writerows(rows)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         f.write(buf.getvalue())
-    return jsonify(ok=True, rows=len(rows), warn=store.push(CSVS[name]))
+    warn = store.push(CSVS[name]) or ""
+    if name == "calendar":
+        import kb_calendar
+        first, last = kb_calendar.coverage()
+        if last is None or last < kb_calendar.today_():
+            warn = (warn + " " if warn else "") + "The calendar has no dates from today on: add the new academic year (the bot will say the calendar is not updated)."
+        elif (last - kb_calendar.today_()).days < 60:
+            warn = (warn + " " if warn else "") + f"The calendar ends on {last:%d/%m/%Y}: remember to add the next academic year."
+    return warn
+
+
+@bp.post("/admin/csv/<name>/import")
+@need_auth
+def import_csv(name):
+    """Paste or upload a whole CSV (e.g. next year's calendar). mode=replace swaps all rows, mode=append adds them. Columns are matched by name."""
+    if name not in CSVS:
+        return jsonify(error="unknown file"), 404
+    data = request.get_json(silent=True) or {}
+    text = str(data.get("text", "")).lstrip("\ufeff")
+    mode = "append" if data.get("mode") == "append" else "replace"
+    lines = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
+    comments, header, old = read_csv(name)
+    if len(lines) < 2:
+        return jsonify(error="Nothing imported: paste the header line and at least one row.", details=[]), 400
+    inc = list(csv.reader(lines))
+    ih = [h.strip().lower() for h in inc[0]]
+    need = [h for h in header if h in ("start", "category", "en", "title", "level", "programme_id", "year", "module", "question", "answer", "office", "days")][:2]
+    missing = [h for h in need if h not in ih]
+    if missing:
+        return jsonify(error="Not imported - the first line must be the header, with these columns: " + ", ".join(header), details=[f"missing column: {m}" for m in missing]), 400
+    pos = {h: ih.index(h) for h in header if h in ih}
+    new = [[(r[pos[h]].strip() if h in pos and pos[h] < len(r) else "") for h in header] for r in inc[1:] if any(c.strip() for c in r)]
+    rows = (old + new) if mode == "append" else new
+    errs = validate(name, header, rows)
+    if errs:
+        return jsonify(error="Not imported - please fix and paste again:", details=errs), 400
+    m = re.search(r"^#\s*title:.*$", text, re.M | re.I)
+    if m and comments:
+        comments = [m.group(0) if c.lower().startswith("# title:") else c for c in comments]
+    return jsonify(ok=True, rows=len(rows), added=len(new), mode=mode, warn=_write_csv(name, comments, header, rows))
 
 
 def editable_tags():
@@ -449,11 +494,12 @@ function home(t='calendar'){m.innerHTML='<nav>'+TABS.map(x=>'<button data-t="'+x
  m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>home(b.dataset.t));({calendar:()=>csvView('calendar'),courses:()=>csvView('courses'),offices:()=>csvView('offices'),taught:()=>csvView('taught'),programmes:()=>csvView('programmes'),schedule:()=>csvView('schedule'),answers:answersView,conv:convView,llm:llmView,db:dbView,logs:logsView})[t]()}
 const W=h=>['module','units','en','fr','rw','sw','ar','title','aliases','school','note'].includes(h)?'min-width:280px':(['year','credits','hours','semester','code','start','end'].includes(h)?'min-width:80px':'');
 async function csvView(name){const d=await api('/admin/csv/'+name),T=$('#tab');let H=d.header,R=d.rows;
- T.innerHTML='<div class="card"><p class="muted">'+d.comments.map(esc).join('<br>')+'</p><div class="row"><input class="t" id="flt" placeholder="Filter rows (type any text)..." style="max-width:320px"><button class="btn" id="add">+ Add row</button><button class="btn pri" id="save">💾 Save</button><span class="muted" id="cnt"></span></div><div id="res"></div><div class="wrap"><table id="tb"></table></div><p class="muted">Changes are live as soon as you save (no retraining). A backup of the old file is kept in the backups folder.</p></div>';
+ T.innerHTML='<div class="card"><p class="muted">'+d.comments.map(esc).join('<br>')+'</p><div class="row"><input class="t" id="flt" placeholder="Filter rows (type any text)..." style="max-width:320px"><button class="btn" id="add">+ Add row</button><button class="btn" id="imp">📥 Import CSV</button><button class="btn pri" id="save">💾 Save</button><span class="muted" id="cnt"></span></div><div id="res"></div><div id="impbox"></div><div class="wrap"><table id="tb"></table></div><p class="muted">Changes are live as soon as you save (no retraining). A backup of the old file is kept in the backups folder.</p></div>';
  const draw=()=>{const f=$('#flt').value.toLowerCase();$('#tb').innerHTML='<tr><th></th>'+H.map(h=>'<th style="'+W(h)+'">'+esc(h)+'</th>').join('')+'</tr>'+R.map((r,i)=>[r,i]).filter(([r])=>!f||r.join(' ').toLowerCase().includes(f)).map(([r,i])=>'<tr><td><button class="btn del" data-i="'+i+'" title="Delete row">✕</button></td>'+r.map((c,j)=>'<td><input style="'+W(H[j])+'" data-i="'+i+'" data-j="'+j+'" value="'+esc(c)+'"></td>').join('')+'</tr>').join('');
   $('#cnt').textContent=R.length+' rows';$('#tb').querySelectorAll('input').forEach(x=>x.oninput=()=>{R[+x.dataset.i][+x.dataset.j]=x.value});
   $('#tb').querySelectorAll('button.del').forEach(b=>b.onclick=()=>{if(confirm('Delete this row?')){R.splice(+b.dataset.i,1);draw()}})};
  $('#flt').oninput=draw;$('#add').onclick=()=>{const last=R[R.length-1]||[];R.push(H.map((h,j)=>name==='courses'&&j<2?last[j]||'':''));$('#flt').value='';draw();$('.wrap').scrollTop=1e9};
+ $('#imp').onclick=()=>{const B=$('#impbox');if(B.innerHTML){B.innerHTML='';return}B.innerHTML='<div class="card"><b>📥 Import a whole file (e.g. next year\'s calendar)</b><p class="muted">Choose a CSV file, or paste its text below. The first line must be the header ('+esc(H.join(','))+'); columns are matched by name. Lines starting with # are ignored. Nothing is saved if a row is wrong.</p><input type="file" id="ifile" accept=".csv,.txt"><textarea class="t" id="itxt" rows="6" style="width:100%" placeholder="start,end,category,en,fr,rw,sw,ar&#10;2027-09-06,,intake,Commencement of Year 1 classes..."></textarea><div class="row"><select id="imode"><option value="replace">Replace all current rows</option><option value="append">Add to the current rows</option></select><button class="btn pri" id="igo">Import</button></div><div id="ires"></div></div>';$('#ifile').onchange=e=>{const f=e.target.files[0];if(f){const rd=new FileReader();rd.onload=()=>{$('#itxt').value=rd.result};rd.readAsText(f)}};$('#igo').onclick=async()=>{if($('#imode').value==='replace'&&!confirm('Replace ALL current rows of this file? A backup is kept.'))return;const r=await api('/admin/csv/'+name+'/import',{text:$('#itxt').value,mode:$('#imode').value});r.ok?(say($('#ires'),'Imported ✔ '+r.added+' rows ('+r.rows+' in total). The bot uses it now.'+(r.warn?' ⚠ '+r.warn:''),true),setTimeout(()=>csvView(name),1500)):say($('#ires'),(r.error||'Error')+' '+(r.details||[]).join(' | '),false)}};
  $('#save').onclick=async()=>{const r=await api('/admin/csv/'+name,{rows:R});r.ok?say($('#res'),'Saved ✔ ('+r.rows+' rows). The bot uses it now.'+(name==='programmes'?' Ask the bot about the new programme to check it.':'')+(r.warn?' ⚠ '+r.warn:''),!r.warn):say($('#res'),r.error||'Error',false,r.details)};draw()}
 async function answersView(){const d=await api('/admin/answers'),T=$('#tab');
  T.innerHTML='<div class="card"><p class="muted">Change the text of a fixed answer (greeting, hostels, library, PhD, ...). Handler answers built from tables (fees, contacts, calendar, modules) are edited in the other tabs. Saving an empty text removes your change and restores the original. Live immediately.</p><div class="row"><select id="tg" style="max-width:300px">'+d.tags.map(t=>'<option value="'+t.tag+'">'+t.tag+(d.overridden[t.tag]?' ✎':'')+'</option>').join('')+'</select><select id="lg" style="max-width:120px">'+d.langs.map(l=>'<option>'+l+'</option>').join('')+'</select></div><p class="muted">Original text:</p><pre id="def"></pre><p class="muted">Your version (leave empty to use the original):</p><textarea id="txt"></textarea><div class="row"><button class="btn pri" id="sv">💾 Save answer</button></div><div id="res"></div></div>';
